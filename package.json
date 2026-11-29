@@ -34,7 +34,7 @@
     "pretest": "npm run build:packages"
   },
   "dependencies": {
-    "@astrojs/starlight": "0.43.1",
+    "@astrojs/starlight": "0.43.2",
     "@astrokjs/astro": "0.1.0-beta.1",
     "@astrokjs/okf": "0.1.0-beta.1",
     "@astrokjs/theme": "0.1.0-beta.1",
