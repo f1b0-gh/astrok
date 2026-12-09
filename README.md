@@ -8,7 +8,9 @@ interactions. Packages use the `@astrokjs` scope.
 
 [**See the live demo →**](https://f1b0-gh.github.io/astrok/)
 
-> **Status: beta (0.1.0-beta.1).** Available on npm under the `next` tag. APIs may change.
+**Published beta 0.1.0-beta.1.** Install the exact npm versions below to reproduce this release. See
+the [tagged source](https://github.com/f1b0-gh/astrok/tree/v0.1.0-beta.1) and
+[package integrity records](RELEASES.md).
 
 ## Why
 
@@ -80,7 +82,7 @@ Open <http://127.0.0.1:4341/workspace/> for guides and interactive demos.
 With Node 24 and a compatible Astro 7 project:
 
 ```sh
-npm install @astrokjs/astro@next @astrokjs/okf@next @astrojs/markdown-remark@7.3.9
+npm install @astrokjs/astro@0.1.0-beta.1 @astrokjs/okf@0.1.0-beta.1 @astrojs/markdown-remark@7.3.9
 ```
 
 Follow the [installation guide](knowledge/getting-started.md#use-it-in-your-astro-project) for the

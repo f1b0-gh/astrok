@@ -41,3 +41,10 @@ Use [skills-dev](https://github.com/f1b0-gh/skills-dev) for relevant work:
 references, and `skills/clickhouse-sql/SKILL.md` for ClickHouse. Read these in the shared repository
 or an installed copy; project contracts, dependency constraints and validation commands take
 precedence over examples. Keep maintained instructions and documentation in English.
+
+## Review user documentation
+
+Verify npm tarball integrity and package exports for the version described. Use its source tag for
+release examples. Build the user site and check the same guidance on the generated page. Keep
+planning notes in contributor workspaces, outside the user site, guides and release archives. Retain
+the procedures and evidence that explain current behavior.
