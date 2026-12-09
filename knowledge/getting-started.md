@@ -9,6 +9,11 @@ description: Run the examples or install Astrok in your own Astro project.
 Astrok combines static Astro pages, optional Solid interactions and Markdown sources that an agent
 can read directly. Try the included examples or install the npm beta in an existing Astro project.
 
+The [0.1.0-beta.1 source tag](https://github.com/f1b0-gh/astrok/tree/v0.1.0-beta.1) contains the
+matching examples. The npm version record for each package includes its tarball URL and SHA-512
+integrity. [Astro integration](https://registry.npmjs.org/@astrokjs/astro/0.1.0-beta.1) ·
+[OKF compiler](https://registry.npmjs.org/@astrokjs/okf/0.1.0-beta.1)
+
 ## Run the workspace
 
 From a checkout of this repository, using Node 24:
