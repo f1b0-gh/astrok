@@ -2,8 +2,8 @@
 
 ## Unreleased
 
-- Update the workspace Solid runtime, renderer and compiler to 2.0.1, and raise the Solid peer
-  minimums to ^2.0.1 for the next package release.
+- Update the workspace Solid runtime, renderer and signals to 2.0.5 and the native compiler to
+  2.0.4. Keep the Vite plugin at 3.0.1 and the existing Solid peer minimums at ^2.0.1.
 
 ## 0.1.0-beta.1 — 2026-11-21
 

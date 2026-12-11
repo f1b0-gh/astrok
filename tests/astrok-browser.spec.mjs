@@ -167,7 +167,7 @@ test('stale hypermedia unmount preserves a remount and final disposal stops obse
         },
         load(id) {
           if (id === entry)
-            return 'export {createHypermedia} from "@astrokjs/runtime/hypermedia"; export {createSharedState} from "@astrokjs/runtime";';
+            return 'export {flush} from "solid-js"; export {createHypermedia} from "@astrokjs/runtime/hypermedia"; export {createSharedState} from "@astrokjs/runtime";';
         },
       },
     ],
@@ -183,7 +183,8 @@ test('stale hypermedia unmount preserves a remount and final disposal stops obse
   );
   await page.goto(base);
   const observed = await page.evaluate(async () => {
-    const { createHypermedia, createSharedState } = await import('/__astrok_lifecycle_test__.js');
+    const { createHypermedia, createSharedState, flush } =
+      await import('/__astrok_lifecycle_test__.js');
     const shared = createSharedState({ clicks: 0 }, (input) => {
       if (!input || typeof input !== 'object' || typeof input.clicks !== 'number')
         throw new Error('Invalid click count');
@@ -219,12 +220,16 @@ test('stale hypermedia unmount preserves a remount and final disposal stops obse
       hypermedia.mount(root);
       staleUnmount();
       root.querySelector('button').click();
+      // Read committed store values, including after the final pair of clicks
+      // so a leaked handler cannot pass by deferring its write.
+      flush();
       const afterStaleUnmount = shared.state.clicks;
       const added = document.createElement('button');
       added.setAttribute('data-on:click', 'increment');
       root.append(added);
       await new Promise((resolve) => setTimeout(resolve, 0));
       added.click();
+      flush();
       const afterAddedControl = shared.state.clicks;
       hypermedia.dispose();
       const beforeDisposedMutation = callbacks;
@@ -232,6 +237,7 @@ test('stale hypermedia unmount preserves a remount and final disposal stops obse
       await new Promise((resolve) => setTimeout(resolve, 0));
       root.querySelector('button').click();
       added.click();
+      flush();
       return {
         afterStaleUnmount,
         afterAddedControl,

@@ -1,7 +1,7 @@
 # @astrokjs/runtime
 
 Native Solid 2 shared state, request ownership, and bounded patch transport. The workspace example
-pins and tests `solid-js` and `@solidjs/web` at 2.0.1. Packages built from this checkout require
+pins and tests `solid-js` and `@solidjs/web` at 2.0.5. Packages built from this checkout require
 ^2.0.1; the published 0.1.0-beta.1 accepts ^2.0.0.
 
 ```ts
