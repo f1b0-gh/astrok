@@ -12,7 +12,7 @@ published.
    internal `@astrokjs/*` dependency versions, and root/example dependency pins together. Keep the
    root and examples private. Regenerate `package-lock.json` with
    `npm install --package-lock-only --ignore-scripts` and update the changelog.
-2. From a clean checkout with Node 24, run `npm ci`, install Playwright Chromium
+2. From a clean checkout with Node 26, run `npm ci`, install Playwright Chromium
    (`npx playwright install chromium`), and run `npm run verify`. Require both GitHub verification
    jobs, including static Pages checks at a non-root base. The packed-consumer check installs
    tarballs in a fresh project and verifies declarations, builds and browser behavior. Record the

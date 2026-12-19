@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.0-beta.1 — 2026-12-19
+
+- Use Node 26 for development, examples and CI. The eight public packages accept Node 24 and 26.
+- Update Starlight to 0.43.3, the Markdown renderer to 7.4.0, the axe Playwright integration to
+  4.14.1 and Node types to 26.6.12.
+- Pin both SVGO selector paths to `css-what` 8.1.0 in the workspace and independent consumer. Update
+  `semver` to 7.8.6. In an existing npm project, set the selector override at the project root as
+  described in the [installation guide](knowledge/getting-started.md#use-it-in-your-astro-project).
+
 ## 0.1.0-beta.2 — 2026-12-19
 
 This beta adds four optional packages for interactive applications. Keep the eight package versions
