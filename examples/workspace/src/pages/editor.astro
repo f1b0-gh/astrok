@@ -85,6 +85,7 @@ const guide = articles.get('guide')!;
       <label>
         <input type="checkbox" name="drop" /> Lose the next reply after saving
       </label>
+      <p id="preview" aria-label="Plain text preview"></p>
       <button disabled id="save">
         Save copy
       </button>
@@ -96,6 +97,13 @@ const guide = articles.get('guide')!;
   </article>
 </Layout>
 <style>
+  #preview {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  #preview:empty {
+    display: none;
+  }
   #editor {
     padding-bottom: env(safe-area-inset-bottom);
   }
@@ -166,13 +174,12 @@ const guide = articles.get('guide')!;
   import {
     bindAppShell,
     bindBottomSheet,
-    bindKnowledgeSearch,
     connectionStatus,
     createAppLifecycle,
     createZoomableSurface,
     openKnowledge,
   } from '@astrokjs/runtime/mobile';
-  import { searchIndex } from '@astrokjs/okf/browser';
+  import { bindSearch, bindPreview } from '../client/editor';
   const lifecycle = new AbortController();
   const { signal } = lifecycle;
   const editor = document.querySelector<HTMLElement>('#editor')!;
@@ -199,23 +206,14 @@ const guide = articles.get('guide')!;
         ? 'No matching articles.'
         : '';
   };
-  bindKnowledgeSearch(
-    search,
-    async () => {
-      const r = await fetch(search.dataset.index!);
-      if (!r.ok) throw Error('Search unavailable');
-      return r.json();
-    },
-    (data, query) => filter(new Set(searchIndex(data, query))),
-    (failed) => filter(undefined, failed),
-    signal,
-  );
+  bindSearch(search, filter, signal);
   const form = document.querySelector('form')!;
   const save = form.querySelector<HTMLButtonElement>('#save')!;
   const retry = form.querySelector<HTMLButtonElement>('#retry')!;
   const status = document.querySelector<HTMLElement>('[role=status]')!;
   const drop = form.querySelector<HTMLInputElement>('[name=drop]')!;
   const input = form.querySelector<HTMLTextAreaElement>('textarea')!;
+  bindPreview(input, document.getElementById('preview')!, signal);
   // Simulate one authoritative document, including its latest receipt, in memory.
   let revision = 0;
   let latest: { id: string; text: string; revision: number } | undefined;

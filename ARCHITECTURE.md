@@ -9,6 +9,8 @@ graph index is optional.
 | [`@astrokjs/astro`](packages/astro/README.md)     | Astro integration and native Solid 2 rendering                           |
 | [`@astrokjs/runtime`](packages/runtime/README.md) | Shared state, requests and optional hypermedia interactions              |
 | [`@astrokjs/theme`](packages/theme/README.md)     | Styles, fonts, tokens and logos                                          |
+| [`@astrokjs/worker`](packages/worker/README.md)   | Bounded computation and knowledge search                                 |
+| [`@astrokjs/testing`](packages/testing/README.md) | Interaction checks and claim inventories                                 |
 
 Each site owns its Markdown bundle. `knowledge/` contains the Astrok user guide;
 `examples/workspace/knowledge/` belongs to the workspace demo. The build derives pages, raw
@@ -102,3 +104,13 @@ The optional runtime mobile entry point owns DOM gestures, sheet focus, dialog r
 events. Its surface keeps the center in drawing coordinates across viewport changes. Applications
 supply connection state, revision validation, accessible alternatives to gestures and explicit
 retry. The static article path imports none of these controls.
+
+## Background computations and interaction tests
+
+The optional [worker](packages/worker/README.md) package schedules reviewed JSON tasks. Workers
+never receive command queues, seat tokens or verification bindings. Dedicated editing and knowledge
+workers start on demand. The workspace uses the Markdown parser inside its preview worker and keeps
+draft text, focus and receipts on the page. The development-only
+[testing package](packages/testing/README.md) checks observable interactions and associates reviewed
+metadata with scoped evidence. The application owns the fixtures, allowed origins and authority
+checks. Generated actions and private traces stay outside browser distributions.

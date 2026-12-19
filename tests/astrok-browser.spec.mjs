@@ -359,3 +359,95 @@ test('editor keeps a draft across help, rotation and interruption', async ({ pag
   await page.locator('#retry').click();
   await expect(page.getByRole('status')).toContainText('Saved revision 1 · Local revision');
 });
+
+import AxeBuilder from '@axe-core/playwright';
+import { approvedHits, preserved, restored, singleEffect } from '@astrokjs/testing';
+
+test('preview and search use independent workers and preserve the draft and receipt', async ({
+  page,
+  request,
+  baseURL,
+}) => {
+  const workers = [];
+  page.on('worker', (worker) => workers.push(worker.url()));
+  await page.goto(base + 'guide/');
+  expect(workers).toHaveLength(0);
+  await page.goto(base + 'editor/');
+  const draft = page.locator('textarea');
+  const preview = page.locator('#preview');
+  const state = () =>
+    page.evaluate(() => ({
+      draft: document.querySelector('textarea').value,
+      revision: Number(
+        document.querySelector('[role=status]').textContent.match(/revision (\d+)/)?.[1] ?? 0,
+      ),
+      preview: document.querySelector('#preview').textContent,
+      writes: window.saveEvents,
+    }));
+  await page.evaluate(() => {
+    window.saveEvents = 0;
+    document.querySelector('form').addEventListener('submit', () => window.saveEvents++);
+  });
+  expect(workers).toHaveLength(0);
+  await draft.fill('# **First**');
+  await expect(preview).toHaveText('First');
+  await draft.fill('# Obsolete');
+  await draft.fill('# **Last**\n\n<script>window.bad = true</script>');
+  await expect(preview).toHaveText('Last');
+  expect(await page.evaluate(() => !!window.bad)).toBe(false);
+  const before = await state();
+  const docs = (await (await request.get(base + 'okf/manifest.json')).json()).documents;
+  await page.route('**/okf/search.json', async (route) => {
+    const json = await (await route.fetch()).json();
+    json[0].text += ' filler'.repeat(8000);
+    await route.fulfill({ json });
+  });
+  await page.click('#help');
+  const search = page.getByRole('searchbox');
+  await search.fill('filler');
+  await page.locator('dialog a[data-article=agents]:visible').waitFor();
+  await search.fill('not a match');
+  await search.fill('hosted sample');
+  await expect(page.locator('dialog a:visible')).toHaveCount(1);
+  await expect(page.locator('dialog a:visible')).toHaveAttribute('data-article', 'guide');
+  approvedHits(
+    new URL(base, baseURL).href,
+    docs.map((d) => d.url),
+    await page.locator('dialog a:visible').evaluateAll((links) => links.map((a) => a.href)),
+  );
+  expect(workers.some((url) => url.includes('preview.worker'))).toBe(true);
+  expect(workers.some((url) => url.includes('search.worker'))).toBe(true);
+  const audit = await new AxeBuilder({ page }).include('dialog').analyze();
+  expect(audit.violations.map((item) => item.id)).toEqual([]);
+  await page.click('#close');
+  await expect(page.locator('#help')).toBeFocused();
+  restored('help', await page.evaluate(() => document.activeElement.id));
+  preserved(before, await state());
+  await page.check('[name=drop]');
+  await page.click('#save');
+  await expect(page.locator('#retry')).toBeVisible();
+  await page.click('#help');
+  await page.click('#close');
+  await page.click('#retry');
+  await expect(page.getByRole('status')).toContainText('Saved revision 1');
+  const after = await state();
+  singleEffect(0, after.revision, after.writes);
+  expect(after.draft).toBe(before.draft);
+});
+test('blocked workers keep plain text editing and approved links available', async ({ page }) => {
+  await page.addInitScript(() => {
+    window.Worker = class {
+      constructor() {
+        throw Error('disabled');
+      }
+    };
+  });
+  await page.goto(base + 'editor/');
+  await page.fill('textarea', 'My draft');
+  await expect(page.locator('#preview')).toContainText('Preview unavailable');
+  await page.click('#save');
+  await expect(page.getByRole('status')).toContainText('Saved revision 1 · My draft');
+  await page.click('#help');
+  await page.getByRole('searchbox').fill('hosted sample');
+  await expect(page.locator('dialog a:visible')).toHaveCount(1);
+});

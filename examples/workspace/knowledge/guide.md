@@ -1,6 +1,8 @@
 ---
 type: Guide
 title: Workspace guide
+properties: [oneSave]
+verification: [bombadil]
 description:
   A walkthrough of the interactive workspace, its controls and what the example demonstrates.
 future:

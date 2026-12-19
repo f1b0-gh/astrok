@@ -1,0 +1,57 @@
+{
+  "name": "@astrokjs/worker",
+  "version": "0.1.0-beta.1",
+  "type": "module",
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./knowledge": {
+      "types": "./dist/knowledge.d.ts",
+      "import": "./dist/knowledge.js"
+    },
+    "./spec": {
+      "types": "./dist/spec.d.ts",
+      "import": "./dist/spec.js"
+    },
+    "./links": {
+      "types": "./dist/links.d.ts",
+      "import": "./dist/links.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "engines": {
+    "node": ">=24 <25"
+  },
+  "license": "MIT",
+  "description": "Bounded dedicated workers and revision-aware knowledge search",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/f1b0-gh/astrok.git",
+    "directory": "packages/worker"
+  },
+  "homepage": "https://github.com/f1b0-gh/astrok/tree/main/packages/worker#readme",
+  "bugs": {
+    "url": "https://github.com/f1b0-gh/astrok/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "peerDependencies": {
+    "@astrokjs/okf": "0.1.0-beta.1"
+  },
+  "peerDependenciesMeta": {
+    "@astrokjs/okf": {
+      "optional": true
+    }
+  }
+}
