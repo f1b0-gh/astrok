@@ -16,14 +16,20 @@ integrity. [Astro integration](https://registry.npmjs.org/@astrokjs/astro/0.1.0-
 
 ## Run the workspace
 
-From a checkout of this repository, using Node 24:
+Use Node 24. The beta.2 source tag predates two security fixes. Apply the override before installing
+the tagged workspace so that Astro's SVG optimizer uses the patched parser. Then update `semver` to
+pick up the [range parsing fix](https://github.com/advisories/GHSA-rfgr-cjwv-66j6).
 
 ```sh
 git clone --branch v0.1.0-beta.2 https://github.com/f1b0-gh/astrok.git
 cd astrok
-npm ci
+npm pkg set overrides.css-what=8.1.0
+npm install
+npm update semver
 npm run dev
 ```
+
+On the current main branch the lockfile includes both fixes. Run `npm ci` and `npm run dev`.
 
 Open `http://127.0.0.1:4341/workspace/`. This starts the frontend development server. To try the
 sample rows and streaming updates, use the bundled service:
@@ -48,16 +54,19 @@ those source files, not in the generated pages.
 
 ## Use it in your Astro project
 
-Use Node 24. In your Astro project, install the beta packages and Markdown renderer:
+Use Node 24. Set the override in the root of your npm project. Both SVGO and its dependency
+`css-select` request the older parser. Run `npm ls css-what` after installation to confirm that both
+resolve to 8.1.0.
 
 ```sh
-npm install --save-exact astro@7.4.13 @astrojs/markdown-remark@7.3.9 \
+npm pkg set overrides.css-what=8.1.0
+npm install --save-exact astro@7.4.13 @astrojs/markdown-remark@7.4.0 \
   @astrokjs/astro@0.1.0-beta.2 @astrokjs/okf@0.1.0-beta.2
 ```
 
 These exact versions reproduce the tested setup. The `next` tag tracks the current beta; Astrok
 accepts compatible Astro `^7.4.13` updates. The setup below uses plain Astro. For Starlight, install
-`@astrojs/starlight@0.43.1` and use the
+`@astrojs/starlight@0.43.3` and use the
 [Astro config](https://github.com/f1b0-gh/astrok/blob/v0.1.0-beta.2/astro.config.mjs) and
 [collection config](https://github.com/f1b0-gh/astrok/blob/v0.1.0-beta.2/src/content.config.ts) as
 references.

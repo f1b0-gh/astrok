@@ -1,6 +1,8 @@
 import { mkdtemp, mkdir, cp, readFile, writeFile, readdir } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { spawn } from 'node:child_process';
+import { createRequire } from 'node:module';
+import assert from 'node:assert/strict';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -69,6 +71,9 @@ try {
     await readFile(path.join(project, 'examples/workspace/package.json'), 'utf8'),
   );
   manifest.name = 'astrok-independent-consumer';
+  // npm only reads overrides from the installation root. This copy is a separate project.
+  const workspace = JSON.parse(await readFile(path.join(project, 'package.json'), 'utf8'));
+  manifest.overrides = workspace.overrides;
   const lock = JSON.parse(await readFile(path.join(project, 'package-lock.json'), 'utf8'));
   const entries = {};
   // Reuse the exact recorded registry resolutions, without any workspace links.
@@ -134,6 +139,18 @@ try {
     consumer,
   );
   await run('npm', ['ci', '--no-audit', '--no-fund', ...offline], consumer);
+  // SVGO parses selectors both directly and through css-select. Exercise the installed
+  // optimizer as well as checking both resolutions across the css-what major upgrade.
+  const local = createRequire(path.join(consumer, 'package.json'));
+  const astro = createRequire(local.resolve('astro/package.json'));
+  const svgo = createRequire(astro.resolve('svgo'));
+  for (const resolveFrom of [svgo, createRequire(svgo.resolve('css-select'))]) {
+    assert.equal(resolveFrom('css-what/package.json').version, manifest.overrides['css-what']);
+  }
+  const svg = astro('svgo').optimize(
+    '<svg xmlns="http://www.w3.org/2000/svg"><style>g > .mark{fill:red}</style><g><path class="mark" d="M1 1L4 5"/></g></svg>',
+  );
+  assert.match(svg.data, /style="fill:red"/);
   await run('npm', ['run', 'check'], consumer);
   await run('npm', ['run', 'build'], consumer);
   await writeFile(

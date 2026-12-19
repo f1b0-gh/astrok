@@ -31,12 +31,14 @@ explains how to reuse an article as in-app help and check an example before disp
 
 ## Try Astrok locally
 
-With Node 24 installed:
+Use Node 24. The beta.2 tag predates the security updates for `css-what` and `semver`.
 
 ```sh
 git clone --branch v0.1.0-beta.2 https://github.com/f1b0-gh/astrok.git
 cd astrok
-npm ci
+npm pkg set overrides.css-what=8.1.0
+npm install
+npm update semver
 npm run dev
 ```
 
