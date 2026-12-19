@@ -9,27 +9,21 @@ description: Run the examples or install Astrok in your own Astro project.
 Astrok combines static Astro pages, optional Solid interactions and Markdown sources that an agent
 can read directly. Try the included examples or install the npm beta in an existing Astro project.
 
-The [0.1.0-beta.2 source tag](https://github.com/f1b0-gh/astrok/tree/v0.1.0-beta.2) contains the
+The [0.1.0-beta.3 source tag](https://github.com/f1b0-gh/astrok/tree/v0.1.0-beta.3) contains the
 matching examples. The npm version record for each package includes its tarball URL and SHA-512
-integrity. [Astro integration](https://registry.npmjs.org/@astrokjs/astro/0.1.0-beta.2) ·
-[OKF compiler](https://registry.npmjs.org/@astrokjs/okf/0.1.0-beta.2)
+integrity. [Astro integration](https://registry.npmjs.org/@astrokjs/astro/0.1.0-beta.3) ·
+[OKF compiler](https://registry.npmjs.org/@astrokjs/okf/0.1.0-beta.3)
 
 ## Run the workspace
 
-Use Node 24. The beta.2 source tag predates two security fixes. Apply the override before installing
-the tagged workspace so that Astro's SVG optimizer uses the patched parser. Then update `semver` to
-pick up the [range parsing fix](https://github.com/advisories/GHSA-rfgr-cjwv-66j6).
+Use Node 26 to run the example. The published packages also support Node 24.
 
 ```sh
-git clone --branch v0.1.0-beta.2 https://github.com/f1b0-gh/astrok.git
+git clone --branch v0.1.0-beta.3 https://github.com/f1b0-gh/astrok.git
 cd astrok
-npm pkg set overrides.css-what=8.1.0
-npm install
-npm update semver
+npm ci
 npm run dev
 ```
-
-On the current main branch the lockfile includes both fixes. Run `npm ci` and `npm run dev`.
 
 Open `http://127.0.0.1:4341/workspace/`. This starts the frontend development server. To try the
 sample rows and streaming updates, use the bundled service:
@@ -54,21 +48,21 @@ those source files, not in the generated pages.
 
 ## Use it in your Astro project
 
-Use Node 24. Set the override in the root of your npm project. Both SVGO and its dependency
+Use Node 26. Set the override in the root of your npm project. Both SVGO and its dependency
 `css-select` request the older parser. Run `npm ls css-what` after installation to confirm that both
 resolve to 8.1.0.
 
 ```sh
 npm pkg set overrides.css-what=8.1.0
 npm install --save-exact astro@7.4.13 @astrojs/markdown-remark@7.4.0 \
-  @astrokjs/astro@0.1.0-beta.2 @astrokjs/okf@0.1.0-beta.2
+  @astrokjs/astro@0.1.0-beta.3 @astrokjs/okf@0.1.0-beta.3
 ```
 
 These exact versions reproduce the tested setup. The `next` tag tracks the current beta; Astrok
 accepts compatible Astro `^7.4.13` updates. The setup below uses plain Astro. For Starlight, install
 `@astrojs/starlight@0.43.3` and use the
-[Astro config](https://github.com/f1b0-gh/astrok/blob/v0.1.0-beta.2/astro.config.mjs) and
-[collection config](https://github.com/f1b0-gh/astrok/blob/v0.1.0-beta.2/src/content.config.ts) as
+[Astro config](https://github.com/f1b0-gh/astrok/blob/v0.1.0-beta.3/astro.config.mjs) and
+[collection config](https://github.com/f1b0-gh/astrok/blob/v0.1.0-beta.3/src/content.config.ts) as
 references.
 
 Create `knowledge/first-page.md`:
@@ -147,13 +141,13 @@ supply `/`. The earlier example also links to `index.md`, so create `knowledge/i
 `# Home` and a list item `- [First page](first-page.md)` before building.
 
 Astrok writes only to generated folders it owns and refuses to overwrite anything else. The
-[workspace example](https://github.com/f1b0-gh/astrok/tree/v0.1.0-beta.2/examples/workspace) adds a
+[workspace example](https://github.com/f1b0-gh/astrok/tree/v0.1.0-beta.3/examples/workspace) adds a
 layout and links to the original Markdown.
 
 ## Add help to an interactive application
 
 You can use a single article for a guide and a help panel. The
-[knowledge compiler](https://github.com/f1b0-gh/astrok/tree/v0.1.0-beta.2/packages/okf) renders the
+[knowledge compiler](https://github.com/f1b0-gh/astrok/tree/v0.1.0-beta.3/packages/okf) renders the
 full article with `await article.render()`. Pass a section ID to reuse the explanation beside a
 control, for example `await article.render({ section: 'saving', heading: false })`. Publish only
 material that every visitor may read. The original source is downloadable.
@@ -168,10 +162,10 @@ application and let lo-spec compare it with the expectation.
 Install the optional report checker alongside your build dependencies.
 
 ```sh
-npm install --save-dev --save-exact @astrokjs/testing@0.1.0-beta.2
+npm install --save-dev --save-exact @astrokjs/testing@0.1.0-beta.3
 ```
 
-Use the [Testing package](https://github.com/f1b0-gh/astrok/tree/v0.1.0-beta.2/packages/testing) on
+Use the [Testing package](https://github.com/f1b0-gh/astrok/tree/v0.1.0-beta.3/packages/testing) on
 the build machine. Its `@astrokjs/testing/examples` entry checks the native web report against the
 reviewed baseline, Markdown, binding and implementation inputs. Save the returned receipt and keep
 traces private. Recheck the receipt on every build. When a file changes or a case goes missing,

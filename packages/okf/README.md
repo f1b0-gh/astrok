@@ -47,7 +47,7 @@ record. Relative paths start at the containing file; unversioned and <=0.2 bundl
 the bundle root. SQLite schema 3 migrates the previous evidence table; JSON snapshots use schema 2
 and readers still accept schema 1. Index/log navigation nodes are not concepts.
 
-Build with Node 24 and `npm run build --workspace=@astrokjs/okf` before packing. The package
+Build with Node 26 and `npm run build --workspace=@astrokjs/okf` before packing. The package
 contains executable ESM plus generated declarations, including an explicit declaration-specifier
 rewrite after TypeScript compilation. Parser/site JavaScript remains maintained JavaScript; graph
 TypeScript is not duplicated.

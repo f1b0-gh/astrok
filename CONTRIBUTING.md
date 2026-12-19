@@ -1,6 +1,6 @@
 # Contributing
 
-Use Node 24 and start with [Build and test](BUILDING.md). Keep changes focused and describe the
+Use Node 26 and start with [Build and test](BUILDING.md). Keep changes focused and describe the
 problem, resulting behavior and checks in the pull request.
 
 - Edit canonical Markdown in `knowledge/` or an example's `knowledge/` directory. Generated pages,

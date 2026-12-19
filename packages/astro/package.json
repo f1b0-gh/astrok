@@ -1,6 +1,6 @@
 {
   "name": "@astrokjs/astro",
-  "version": "0.1.0-beta.2",
+  "version": "0.1.0-beta.3",
   "type": "module",
   "description": "Configurable OKF publication for Astro with optional Starlight presentation",
   "files": [
@@ -9,7 +9,7 @@
     "LICENSE*"
   ],
   "engines": {
-    "node": ">=24 <25"
+    "node": "^24.0.0 || ^26.0.0"
   },
   "exports": {
     ".": {
@@ -42,7 +42,7 @@
     "check": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@astrokjs/okf": "0.1.0-beta.2",
+    "@astrokjs/okf": "0.1.0-beta.3",
     "magic-string": "1.4.5",
     "zod": "4.6.7",
     "parse5": "7.3.0"
