@@ -10,7 +10,13 @@ export default defineConfig({
   publicDir: '.generated/public',
   integrations: [
     solidIntegration(),
-    okfIntegration({ presentation: 'plain', graph: true, sqlite: false }),
+    okfIntegration({
+      presentation: 'plain',
+      graph: true,
+      sqlite: false,
+      deployment: true,
+      search: true,
+    }),
   ],
   vite: {
     resolve: { dedupe: ['solid-js', '@solidjs/web', '@solidjs/signals'] },

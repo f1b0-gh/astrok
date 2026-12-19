@@ -79,3 +79,21 @@ Theme fonts are self-hosted WOFF2 assets compiled from pinned Fontsource build d
 theme tarball includes the selected weights, Unicode ranges and original OFL notices; consumers need
 no font package or third-party font service. Astro/Vite owns the final hashed, base-aware asset
 URLs.
+
+## Applications with integrated knowledge
+
+The optional publication policy validates a complete snapshot before the site generator claims
+output. Astro passes the approved bundle to graph generation. A fresh SQLite image prevents removed
+text leaking through free pages. The original source, canonical links and Markdown structure feed
+compiled articles and the optional search index. The browser entry point is independent of Node,
+Solid and SQLite. A static page can use compiled knowledge without shipping any script.
+
+The optional deployment manifest describes a dedicated public build directory. The OKF renderer and
+the deployment writer use the already locked parse5 HTML parser directly to handle nested links and
+inline script text without regular expressions. The host trusts the manifest, verifies identity
+bytes and owns the API namespace. The manifest provides integrity checks within a build, not a
+signature. Build private state elsewhere.
+
+The runtime separates replaceable reads from scoped FIFO writes. The application supplies the
+encoder, the transport and the public context for choosing articles. Only the server can decide
+authorization, conflicts, durable receipt retention and transactional side effects.

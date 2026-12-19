@@ -555,3 +555,82 @@ test('field decoder definitions are snapshotted and outputs remain JSON-safe', (
     shared.dispose();
   }
 });
+
+import { createCommandQueue, type Delivery } from '../dist/commands.js';
+test('document edits are FIFO per scope and a lost acknowledgement pauses just one document', async () => {
+  let ids = 0;
+  const sends: string[] = [];
+  const gate = Promise.withResolvers<Delivery<string>>();
+  const queue = createCommandQueue<string, { revision: number; text: string }, string>({
+    makeRequestId: () => String(++ids),
+    encode: (edit, id) => JSON.stringify({ ...edit, id }),
+    transport: async (doc, bytes) => {
+      const body = new TextDecoder().decode(bytes);
+      sends.push(doc + body);
+      bytes.fill(0);
+      if (sends.length === 1) return gate.promise;
+      return { status: 'accepted', value: body };
+    },
+    capacity: 2,
+  });
+  const edit = { revision: 0, text: 'One' };
+  const first = queue.submit('a', edit);
+  edit.text = 'Changed';
+  const second = queue.submit('a', { revision: 1, text: 'Two' });
+  await assert.rejects(queue.submit('a', edit), /full/);
+  assert.equal((await queue.submit('b', edit)).status, 'accepted');
+  assert.equal(sends.length, 2);
+  gate.reject(new Error('timeout after commit'));
+  assert.equal((await first).status, 'uncertain');
+  await assert.rejects(queue.submit('a', edit), /retry/);
+  assert.equal(queue.paused('a'), true);
+  assert.equal((await queue.retry('a')).status, 'accepted');
+  assert.equal((await second).status, 'accepted');
+  assert.equal(ids, 3);
+  assert.equal(sends[0], sends[2]);
+  assert.match(sends[0], /One/);
+  assert.match(sends[3], /Two/);
+  await assert.rejects(queue.retry('a'), /No uncertain/);
+  queue.dispose();
+});
+test('revocation and conflicts never replay a rejected command or rebase a dependent edit', async () => {
+  for (const status of ['rejected', 'conflict'] as const) {
+    let calls = 0;
+    const queue = createCommandQueue({
+      makeRequestId: () => crypto.randomUUID(),
+      encode: () => new Uint8Array([5]),
+      async transport() {
+        calls++;
+        return { status, error: 'denied' };
+      },
+    });
+    const result = await Promise.all([queue.submit('a', 1), queue.submit('a', 2)]);
+    assert.deepEqual(
+      result.map((r) => r.status),
+      [status, 'cancelled'],
+    );
+    await assert.rejects(queue.retry('a'), /No uncertain/);
+    assert.equal(calls, 1);
+  }
+});
+test('disposal aborts a pending transport, settles waiters and ignores a late result', async () => {
+  const gate = Promise.withResolvers<Delivery<number>>();
+  let signal: AbortSignal | undefined;
+  const queue = createCommandQueue({
+    makeRequestId: () => crypto.randomUUID(),
+    encode: () => '',
+    transport: async (_, __, s) => {
+      signal = s;
+      return gate.promise;
+    },
+  });
+  const pending = Promise.all([queue.submit('a', 1), queue.submit('a', 2)]);
+  queue.dispose();
+  assert.equal(signal?.aborted, true);
+  assert.deepEqual(
+    (await pending).map((r) => r.status),
+    ['disposed', 'disposed'],
+  );
+  gate.resolve({ status: 'accepted', value: 42 });
+  assert.equal((await queue.retry('a')).status, 'disposed');
+});

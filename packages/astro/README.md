@@ -91,3 +91,20 @@ Astro owns both build graphs; no separate client build is needed for these compo
 Solid compiler handles JSX for the project. Use Astro layouts for page metadata. Async Solid
 rendering is buffered until settled; this renderer does not implement a streaming HTTP adapter or
 server-function RPC. Deployment still uses an Astro adapter chosen by the application.
+
+## Application publication
+
+Pass a `policy` callback to `okfIntegration` to validate all candidate sources before any
+publication. Set `search: true` to publish a compact browser index. Both use the contracts in
+[@astrokjs/okf](../okf/README.md).
+
+Set `deployment: true` on a static build to write `astrok-deployment.json` in the final client
+directory. Use a dedicated public output tree. Keep secrets and unpublished material outside it.
+Paths are relative to that tree. Each file records URL aliases with the site base, MIME type, byte
+length, SHA-256 digest in hex, inline CSP script hashes and any gzip or Brotli variants. Hidden
+paths, symlinks, source maps, unknown file types and the host API are excluded.
+
+The Node entry point `@astrokjs/astro/deployment` exports `loadDeployment(directory)` to check and
+load the listed identity responses. Trust the manifest as build metadata. Select routes by exact URL
+path and reject unlisted routes. Quote each script hash in a host-defined CSP. If compression runs
+after Astro, call `writeDeploymentManifest(directory, base)` again after compression.

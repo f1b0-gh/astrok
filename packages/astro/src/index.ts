@@ -3,12 +3,14 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import type { AstroIntegration } from 'astro';
 import { z } from 'zod';
 import {
+  type PublicationPolicy as SitePolicy,
   generateSite,
   normalizeBase,
   assertOwnedDirectory,
   assertDisjointDirectories,
 } from '@astrokjs/okf/site';
 
+export interface PublicationPolicy extends SitePolicy {}
 /** Framework options are strict; canonical OKF metadata remains opaque/preserved. */
 export const okfOptionsSchema = z.strictObject({
   root: z.string().min(1).optional(),
@@ -25,6 +27,9 @@ export const okfOptionsSchema = z.strictObject({
       }
     }, 'Expected an absolute URL path without traversal')
     .optional(),
+  policy: z.custom<PublicationPolicy>((value) => typeof value === 'function').optional(),
+  search: z.boolean().default(false),
+  deployment: z.boolean().default(false),
   graph: z.boolean().default(false),
   strictLinks: z.boolean().default(true),
   sqlite: z.boolean().optional(),
@@ -35,10 +40,16 @@ export type ResolvedOkfOptions = z.output<typeof okfOptionsSchema>;
 
 export function okfIntegration(options: OkfOptions = {}): AstroIntegration {
   const parsed = okfOptionsSchema.parse(options);
+  let deploymentBase = '/';
   let generatedPublicDir: string | undefined;
   return {
     name: '@astrokjs/astro',
     hooks: {
+      'astro:build:done': async ({ dir }) => {
+        if (!parsed.deployment) return;
+        const { writeDeploymentManifest } = await import('./deployment.js');
+        await writeDeploymentManifest(fileURLToPath(dir), deploymentBase);
+      },
       'astro:build:generated': async ({ dir }) => {
         const outputDir = fileURLToPath(dir);
         if (path.resolve(outputDir) === generatedPublicDir) {
@@ -69,6 +80,7 @@ export function okfIntegration(options: OkfOptions = {}): AstroIntegration {
         generatedPublicDir = publicDir;
         const docsDir = path.resolve(project, parsed.docsDir ?? 'src/content/docs');
         const base = normalizeBase(parsed.base ?? config.base);
+        deploymentBase = base;
         await assertDisjointDirectories([
           path.join(publicDir, 'okf'),
           ...(parsed.presentation === 'starlight' ? [docsDir] : []),
@@ -102,6 +114,8 @@ export function okfIntegration(options: OkfOptions = {}): AstroIntegration {
             base,
             presentation: parsed.presentation,
             strictLinks: parsed.strictLinks,
+            search: parsed.search,
+            ...(parsed.policy ? { policy: parsed.policy } : {}),
           });
           if (parsed.graph) {
             await assertOwnedDirectory(root, path.join(publicDir, 'graph'), true);

@@ -1,5 +1,5 @@
 ---
-import { loadSite } from '@astrokjs/okf/site';
+import { compileKnowledge } from '@astrokjs/okf/site';
 import { createMarkdownProcessor } from '@astrojs/markdown-remark';
 import Layout from '../layouts/Layout.astro';
 
@@ -7,17 +7,22 @@ export async function getStaticPaths() {
   const base = import.meta.env.BASE_URL;
   // Run example commands from the consumer root; bundled import.meta.url points
   // into prerender output, not back to the canonical source directory.
-  const { documents } = await loadSite({ root: 'knowledge', base });
   const markdown = await createMarkdownProcessor();
+  const articles = await compileKnowledge({
+    root: 'knowledge',
+    base,
+    render: async (source) => (await markdown.render(source)).code,
+  });
+  const documents = [...articles.values()];
   return Promise.all(
     documents.map(async (document) => ({
       params: {
         slug: decodeURIComponent(document.url.slice(base.length).replace(/\/$/, '')) || undefined,
       },
       props: {
-        document,
+        document: { id: document.id, title: document.title, sourceUrl: document.sourceUrl },
         sourceCount: documents.length,
-        html: (await markdown.render(document.body)).code,
+        html: await document.render(),
       },
     })),
   );
@@ -31,6 +36,11 @@ const { document, html, sourceCount } = Astro.props;
     <p class="source">
       This site's reading pages come from {sourceCount} Markdown files, published with their exact
       sources and metadata.
+    </p>
+  )}
+  {document.id === 'guide' && (
+    <p>
+      <a href={`${import.meta.env.BASE_URL}editor/`}>Try editing a private copy</a>
     </p>
   )}
   {document.id === 'agents' && (

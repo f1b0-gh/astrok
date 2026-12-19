@@ -96,7 +96,17 @@ export async function compileIndex({
 
 /** Materialize an already projected graph; never reread canonical documents. */
 export async function serializeGraph(graph: Graph, previous?: Uint8Array): Promise<Uint8Array> {
-  const db = await WasmDatabase.open(previous);
+  // Validate migrations, including refusal of newer schemas. Never republish freed
+  // pages or FTS segments from a previously approved generation.
+  if (previous) {
+    const old = await WasmDatabase.open(previous);
+    try {
+      migrate(old);
+    } finally {
+      old.close();
+    }
+  }
+  const db = await WasmDatabase.open();
   try {
     storeGraph(db, graph);
     return db.serialize();

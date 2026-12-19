@@ -1,0 +1,95 @@
+---
+import { compileKnowledge } from '@astrokjs/okf/site';
+import { createMarkdownProcessor } from '@astrojs/markdown-remark';
+import Layout from '../layouts/Layout.astro';
+const markdown = await createMarkdownProcessor();
+const base = import.meta.env.BASE_URL;
+const articles = await compileKnowledge({
+  base,
+  render: async (source) => (await markdown.render(source)).code,
+});
+const guide = articles.get('guide')!;
+---
+
+<Layout title="Practice editor">
+  <article>
+    <h1>Practice editor</h1>
+    <div set:html={await guide.render({ excerpt: true })} />
+    <p>
+      Edit a private copy of the <a href={guide.url}>guide</a> summary. Refresh to discard it.
+    </p>
+    <form>
+      <label>
+        Summary <textarea required name="summary" rows="4">{guide.summary}</textarea>
+      </label>
+      <label>
+        <input type="checkbox" name="drop" /> Lose the next reply after saving
+      </label>
+      <button disabled id="save">
+        Save copy
+      </button>
+      <button type="button" id="retry" hidden>
+        Retry receipt
+      </button>
+    </form>
+    <p role="status">JavaScript is required to save this practice copy.</p>
+  </article>
+</Layout>
+<script>
+  import { createCommandQueue } from '@astrokjs/runtime';
+  const form = document.querySelector('form')!;
+  const save = form.querySelector<HTMLButtonElement>('#save')!;
+  const retry = form.querySelector<HTMLButtonElement>('#retry')!;
+  const status = document.querySelector<HTMLElement>('[role=status]')!;
+  const drop = form.querySelector<HTMLInputElement>('[name=drop]')!;
+  const input = form.querySelector<HTMLTextAreaElement>('textarea')!;
+  // Simulate one authoritative document, including its latest receipt, in memory.
+  let revision = 0;
+  let latest: { id: string; text: string; revision: number } | undefined;
+  const edits = createCommandQueue<
+    string,
+    { revision: number; text: string },
+    { revision: number; text: string }
+  >({
+    makeRequestId: () => crypto.randomUUID(),
+    encode: (edit, id) => JSON.stringify({ ...edit, id }),
+    async transport(_doc, bytes) {
+      const edit = JSON.parse(new TextDecoder().decode(bytes));
+      if (latest && latest.id === edit.id) return { status: 'accepted', value: latest };
+      if (edit.revision !== (latest?.revision ?? 0))
+        return { status: 'conflict', error: 'Revision mismatch' };
+      latest = { ...edit, revision: edit.revision + 1 };
+      if (drop.checked) {
+        drop.checked = false;
+        throw new Error('Reply lost');
+      }
+      return { status: 'accepted', value: latest };
+    },
+  });
+  async function submit(again: boolean) {
+    input.disabled = save.disabled = retry.disabled = true;
+    const result = await (again
+      ? edits.retry('guide')
+      : edits.submit('guide', { revision, text: input.value }));
+    retry.hidden = result.status !== 'uncertain';
+    retry.disabled = false;
+    save.disabled = input.disabled = !retry.hidden;
+    if (result.status === 'accepted') {
+      revision = result.value.revision;
+      status.textContent = 'Saved revision ' + revision + ' · ' + result.value.text;
+    } else
+      status.textContent = retry.hidden
+        ? 'Review the current revision.'
+        : 'Reply lost. Retry to recover the receipt.';
+  }
+  save.disabled = false;
+  status.textContent = 'Ready to edit.';
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    void submit(false);
+  });
+  retry.addEventListener('click', () => void submit(true));
+  window.addEventListener('pagehide', (e) => {
+    if (!e.persisted) edits.dispose();
+  });
+</script>

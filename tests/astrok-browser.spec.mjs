@@ -302,3 +302,21 @@ test('AI agents page is discoverable without scripts and exposes canonical sourc
   expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(false);
   await context.close();
 });
+
+test('the guide launches a private editor that can recover one lost receipt', async ({ page }) => {
+  await page.goto(base + 'guide/');
+  await page.getByText('Try editing a private copy').click();
+  await page.getByRole('textbox', { name: 'Summary', exact: true }).fill('Practice revision');
+  await page.getByLabel('Lose the next reply after saving').check();
+  await page.getByText('Save copy', { exact: true }).click();
+  await expect(page.getByRole('status')).toContainText('Reply lost');
+  await expect(page.getByText('Save copy', { exact: true })).toBeDisabled();
+  await page.getByText('Retry receipt', { exact: true }).click();
+  await expect(page.getByRole('status')).toContainText('Saved revision 1 · Practice revision');
+  await page.getByText('Save copy', { exact: true }).click();
+  await expect(page.getByRole('status')).toContainText('Saved revision 2');
+  await page.reload();
+  await expect(page.getByRole('textbox', { name: 'Summary', exact: true })).not.toHaveValue(
+    'Practice revision',
+  );
+});

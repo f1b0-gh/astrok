@@ -144,6 +144,13 @@ okfIntegration({strictLinks: false});
 // @ts-expect-error strictLinks accepts booleans only.
 okfIntegration({strictLinks: 'false'});
 import {loadSite, generateSite} from '@astrokjs/okf/site';
+import {compileKnowledge} from '@astrokjs/okf/site';
+import {resolveArticle,searchIndex, exampleInputs, evidenceFor} from '@astrokjs/okf/browser';
+import {loadDeployment} from '@astrokjs/astro/deployment';
+import {createCommandQueue} from '@astrokjs/runtime';
+const articles=compileKnowledge({render:markdown=>markdown,policy:bundle=>bundle.assets.size===0});
+okfIntegration({policy:bundle=>Boolean(bundle.documents.length),search:true,deployment:true});
+const writes=createCommandQueue<string,{revision:number},string>({makeRequestId:()=>crypto.randomUUID(),encode:(input,id)=>JSON.stringify({input,id}),transport:async()=>({status:'accepted',value:'saved'})});
 const strictSite = loadSite({root: 'knowledge', strictLinks: true});
 const warningSite = generateSite({root: 'knowledge', strictLinks: false});
 // @ts-expect-error strictLinks accepts booleans only.
@@ -215,6 +222,31 @@ export type Contracts = [typeof document, typeof integration, typeof graph, Shar
     path.join(consumer, 'smoke.mjs'),
     `import assert from 'node:assert/strict'; import {parseSource, readMetadata} from '@astrokjs/okf'; const r=parseSource(${JSON.stringify('---\ntype: Future\ncustom: {nested: true}\n---\nBody')},'topic.md'); assert.equal(r.errors.length,0); assert.equal(r.document.metadata.custom.nested,true); assert.equal(parseSource('Notes','README.md').document,null); assert.equal(readMetadata({stale_after:'invalid'}).freshness,'malformed');\n`,
   );
+  await writeFile(
+    path.join(consumer, 'application.mjs'),
+    `
+import assert from 'node:assert/strict';
+import {compileKnowledge} from '@astrokjs/okf/site';
+import {searchIndex,resolveArticle,exampleInputs,evidenceFor} from '@astrokjs/okf/browser';
+import {loadDeployment} from '@astrokjs/astro/deployment';
+import {createCommandQueue} from '@astrokjs/runtime';
+const base=process.env.ASTROK_BASE;
+const {routes}=await loadDeployment('dist');
+const articles=await compileKnowledge({base,render:s=>s,policy:b=>b.documents.length>0});
+const guide=articles.get('guide');
+assert.match(await guide.render({section:'hosted-sample',heading:false}),/GitHub Pages/);
+assert.ok(routes.has(guide.url));
+assert.ok(searchIndex(JSON.parse(routes.get(base+'okf/search.json').body),'hosted sample').includes('guide'));
+assert.equal(resolveArticle([],'guide',{version:0,capabilities:[],locale:'en'}),undefined);
+assert.equal(exampleInputs([],'#unknown'),undefined);
+assert.deepEqual(evidenceFor([],0),[]);
+const edits=createCommandQueue({makeRequestId:()=>crypto.randomUUID(),encode:(input,id)=>JSON.stringify({...input,id}),
+transport:async(doc,bytes)=>({status:'accepted',value:JSON.parse(new TextDecoder().decode(bytes)).text})});
+assert.equal((await edits.submit('guide',{revision:1,text:'edited'})).value,'edited');
+edits.dispose();
+`,
+  );
+  await run(process.execPath, ['application.mjs'], consumer);
   await run(process.execPath, ['smoke.mjs'], consumer);
   await run(process.execPath, [path.join(project, 'scripts/verify-astrok-links.mjs'), consumer]);
   // Reuse the maintained browser cases, but the server and files come only from
