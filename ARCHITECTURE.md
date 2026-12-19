@@ -132,5 +132,7 @@ consuming project.
 The editor loads a separate Markdown worker on opening the outline. Each editor owns one parser and
 one active request. Rapid input replaces only the pending snapshot. The worker edits the previous
 syntax tree to match the next snapshot, so skipped revisions and idle restarts require no delta
-recovery. Closing the page disposes the pool. The ordinary preview and publication continue to use
-their existing Markdown processors.
+recovery. The editor keeps the previous outline visible while a request is pending and blocks
+navigation to outdated text. It checks the returned ranges before updating buttons, highlights and
+plain text in place. Closing the outline releases the rendered rows. Closing the page disposes the
+pool. The ordinary preview and publication continue to use their existing Markdown processors.

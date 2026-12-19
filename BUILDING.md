@@ -65,6 +65,13 @@ time includes the first computation. Request bytes count encoded JSON. Heap is t
 heap, excluding worker isolates. Latency measures a queued synthetic input during indexing. Fourfold
 CPU throttling at phone dimensions is an approximation. Test physical devices separately.
 
+After `npm run build`, run `npm run bench:outline` to measure the built editor in Chromium. The
+benchmark serves the workspace on loopback port 4366 and writes `harness/outline.json`. It measures
+first opening, paste and 24 edits per draft at widths of 1,280 and 390 pixels. Each sample starts at
+input dispatch and records when the highlighted source matches the draft, then waits two animation
+frames. The median and p95 include those frames. This approximates a chance to paint. Compare builds
+on the same host and check actual phones separately.
+
 After `npm run build`, use `npm run test:explore` for a 15-second loopback editor campaign. Set
 `SECONDS_LIMIT` from 1 to 600. Use `INJECT_FAULT=1` for the duplicate save negative control. Use
 `REPLAY=path/to/capture.bin` or `SHRINK=path/to/capture.bin` with the same command, keeping the

@@ -473,6 +473,105 @@ test('the optional outline keeps its parser across rapid edits and navigates to 
   );
 });
 
+test('the optional outline keeps unchanged blocks and scroll position across edits', async ({
+  page,
+}) => {
+  await page.goto(base + 'editor/');
+  const draft = page.locator('textarea');
+  const code = page.locator('#structure pre');
+  const body = '## Lesson 🌱\n\nText\n\n~~~rust\nlet n = 2;\n~~~\n\n'.repeat(160);
+  const replaceDraft = (source) =>
+    draft.evaluate((input, text) => {
+      if (!(input instanceof HTMLTextAreaElement)) throw Error('Expected textarea');
+      input.value = text;
+      input.dispatchEvent(new Event('input'));
+    }, source);
+  await replaceDraft(body);
+  await page.locator('#structure summary').click();
+  await expect(code).toHaveJSProperty('textContent', body);
+  const original = await code.evaluateHandle((pre) => {
+    pre.scrollTop = 100;
+    return {
+      pre,
+      buttons: [...document.querySelectorAll('#structure button')],
+      marks: [...pre.querySelectorAll('mark')],
+    };
+  });
+  await replaceDraft(body + 'Tail');
+  await expect(code).toHaveJSProperty('textContent', body + 'Tail');
+  expect(
+    await original.evaluate(({ pre, buttons, marks }) => ({
+      scroll: pre.scrollTop,
+      buttons: buttons.filter((button) => button.isConnected).length,
+      marks: marks.filter((mark) => mark.isConnected).length,
+    })),
+  ).toEqual({ scroll: 100, buttons: 320, marks: 320 });
+  const front = '# First\n\n' + body;
+  await replaceDraft(front);
+  await expect(code).toHaveJSProperty('textContent', front);
+  const retained = (shift) =>
+    original.evaluate(({ pre, buttons, marks }, offset) => {
+      const current = document.querySelectorAll('#structure button');
+      const highlights = pre.querySelectorAll('mark');
+      return (
+        buttons.every((button, i) => button === current[i + offset]) &&
+        marks.every((mark, i) => mark === highlights[i + offset])
+      );
+    }, shift);
+  expect(await retained(1)).toBe(true);
+  await expect(page.locator('#structure button').nth(1)).toHaveText('3 · Heading · Lesson 🌱');
+  await replaceDraft(body);
+  await expect(code).toHaveJSProperty('textContent', body);
+  expect(await retained(0)).toBe(true);
+  await original.dispose();
+  await replaceDraft('# Too many\n'.repeat(1025));
+  await expect(page.locator('[data-outline]')).toContainText('Outline unavailable');
+  await expect(page.locator('#structure button')).toHaveCount(0);
+  await replaceDraft('# Recovered');
+  await expect(code).toHaveJSProperty('textContent', '# Recovered');
+});
+
+test('the optional outline selects only current ranges after inserted and removed blocks', async ({
+  page,
+}) => {
+  await page.goto(base + 'editor/');
+  const draft = page.locator('textarea');
+  const code = page.locator('#structure pre');
+  const buttons = page.locator('#structure button');
+  const initial = '# First\n\n~~~rust\nlet n = 1;\n~~~\n';
+  await draft.fill(initial);
+  await page.locator('#structure summary').click();
+  await expect(code).toHaveJSProperty('textContent', initial);
+  const inserted = '# First\n\n## 🌲 Added\n\n~~~rust\nlet n = 2;\n~~~\n';
+  const selection = () =>
+    draft.evaluate((input) => {
+      if (!(input instanceof HTMLTextAreaElement)) throw Error('Expected textarea');
+      return input.value.slice(input.selectionStart, input.selectionEnd);
+    });
+  await draft.evaluate((input, text) => {
+    if (!(input instanceof HTMLTextAreaElement)) throw Error('Expected textarea');
+    input.value = text;
+    input.dispatchEvent(new Event('input'));
+    const second = document.querySelectorAll('#structure button').item(1);
+    if (second instanceof HTMLButtonElement) second.click();
+  }, inserted);
+  expect(await selection()).toBe('');
+  await expect(code).toHaveJSProperty('textContent', inserted);
+  await expect(buttons.last()).toHaveText('5 · Fence · rust');
+  await buttons.last().click();
+  expect(await selection()).toBe('~~~rust\nlet n = 2;\n~~~\n');
+  await draft.fill(initial);
+  await expect(code).toHaveJSProperty('textContent', initial);
+  await expect(buttons).toHaveCount(2);
+  await buttons.last().click();
+  expect(await selection()).toBe('~~~rust\nlet n = 1;\n~~~\n');
+  await draft.fill('Plain');
+  await expect(buttons).toHaveCount(0);
+  await expect(code).toHaveJSProperty('textContent', 'Plain');
+  await draft.fill('# Again');
+  await expect(buttons).toHaveText('1 · Heading · Again');
+});
+
 test('blocked workers keep plain text editing and approved links available', async ({ page }) => {
   await page.addInitScript(() => {
     window.Worker = class {
