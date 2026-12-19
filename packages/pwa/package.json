@@ -1,6 +1,6 @@
 {
   "name": "@astrokjs/pwa",
-  "version": "0.1.0-beta.2",
+  "version": "0.2.0-beta.1",
   "type": "module",
   "description": "Opt-in offline publication and service worker registration for Astrok deployments",
   "files": [
@@ -10,7 +10,7 @@
     "service-worker.js"
   ],
   "engines": {
-    "node": ">=24 <25"
+    "node": "^24.0.0 || ^26.0.0"
   },
   "exports": {
     ".": {
@@ -27,7 +27,7 @@
     "check": "tsc -p tsconfig.json --noEmit"
   },
   "peerDependencies": {
-    "@astrokjs/astro": "0.1.0-beta.2",
+    "@astrokjs/astro": "0.2.0-beta.1",
     "astro": "^7.4.13"
   },
   "license": "MIT OR Apache-2.0",

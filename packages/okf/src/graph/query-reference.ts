@@ -59,7 +59,7 @@ graphKind identify actually declared semantics; inspect them before interpreting
 Relations use near for the similar family; query APIs accept both names.
 Evidence joins edges by edgeId. Source hashes identify ingested file bytes.
 
-In this repository, use TypeScript on Node 24:
+This example uses TypeScript on Node 26.
 
   import { KnowledgeGraph } from '@astrokjs/okf/graph';
   const index = await KnowledgeGraph.open('knowledge');

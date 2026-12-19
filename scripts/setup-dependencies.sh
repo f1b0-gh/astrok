@@ -6,7 +6,7 @@ if [[ "${1:-}" == "--help" || "${1:-}" == "-h" ]]; then
   cat <<'HELP'
 Usage: bash scripts/setup-dependencies.sh
 
-Use Node.js 24 and npm if already available; otherwise install them using nvm.
+Use Node.js 26 and npm if available. Otherwise install them using nvm.
 Install package.json dependencies, then run the OKF validator.
 Requires Bash and, for downloads, curl with working HTTPS certificates.
 Supports Linux, macOS, and WSL. No sudo or shell-profile changes are made.

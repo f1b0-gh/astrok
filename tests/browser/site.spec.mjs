@@ -13,12 +13,10 @@ test('renders canonical documents, working links and code without YAML metadata'
     .click();
   await expect(page).toHaveURL(/\/getting-started\/$/);
   const taggedInstall = page.locator('pre').first();
-  await expect(taggedInstall).toContainText('npm pkg set overrides.css-what=8.1.0');
-  await expect(taggedInstall).toContainText('npm install');
-  await expect(taggedInstall).toContainText('npm update semver');
-  await expect(
-    page.locator('.sl-markdown-content').getByText('npm ci', { exact: true }),
-  ).toHaveCount(1);
+  await expect(taggedInstall).toContainText('npm ci');
+  await expect(page.locator('.sl-markdown-content')).toContainText('Node 26');
+  const appInstall = page.locator('pre').filter({ hasText: 'npm install --save-exact' }).first();
+  await expect(appInstall).toContainText('npm pkg set overrides.css-what=8.1.0');
   await page.goto('/');
   await page
     .locator('.sl-markdown-content')

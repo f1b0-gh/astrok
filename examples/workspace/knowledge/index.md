@@ -17,7 +17,7 @@ page needs interaction.
 ## What you're looking at
 
 This site is built with Astrok. Its reading pages come from the Markdown in
-[the example's knowledge folder](https://github.com/f1b0-gh/astrok/tree/v0.1.0-beta.2/examples/workspace/knowledge).
+[the example's knowledge folder](https://github.com/f1b0-gh/astrok/tree/v0.2.0-beta.1/examples/workspace/knowledge).
 Use **View Markdown** and **Agent manifest** below to compare a page with its published source. The
 interactive demos show what you can add to those pages.
 
@@ -31,14 +31,12 @@ explains how to reuse an article as in-app help and check an example before disp
 
 ## Try Astrok locally
 
-Use Node 24. The beta.2 tag predates the security updates for `css-what` and `semver`.
+Use Node 26. The workspace lockfile includes the SVG selector and version parser fixes.
 
 ```sh
-git clone --branch v0.1.0-beta.2 https://github.com/f1b0-gh/astrok.git
+git clone --branch v0.2.0-beta.1 https://github.com/f1b0-gh/astrok.git
 cd astrok
-npm pkg set overrides.css-what=8.1.0
-npm install
-npm update semver
+npm ci
 npm run dev
 ```
 
@@ -47,5 +45,5 @@ remain readable without JavaScript.
 
 To add Astrok to an existing Astro project, follow the
 [installation instructions](https://github.com/f1b0-gh/astrok/blob/main/knowledge/getting-started.md#use-it-in-your-astro-project).
-The integration uses `@astrokjs/astro` and `@astrokjs/okf`, both published as `0.1.0-beta.2` on npm.
+The integration uses `@astrokjs/astro` and `@astrokjs/okf`, both published as `0.2.0-beta.1` on npm.
 The guide includes the configuration and page route needed to use them.

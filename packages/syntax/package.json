@@ -1,6 +1,6 @@
 {
   "name": "@astrokjs/syntax",
-  "version": "0.1.0-beta.2",
+  "version": "0.2.0-beta.1",
   "type": "module",
   "description": "Tree-sitter source ranges for reviewed Rust references and incremental Markdown editing",
   "files": [
@@ -9,7 +9,7 @@
     "LICENSE*"
   ],
   "engines": {
-    "node": ">=24 <25"
+    "node": "^24.0.0 || ^26.0.0"
   },
   "exports": {
     ".": {

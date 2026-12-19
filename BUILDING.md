@@ -1,6 +1,6 @@
 # Build and test
 
-Use Node 24 and npm. Run these commands from the repository root:
+Use Node 26 and npm. Run these commands from the repository root:
 
 ```sh
 npm ci

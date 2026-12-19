@@ -8,8 +8,8 @@ interactions. Packages use the `@astrokjs` scope.
 
 [**See the live demo →**](https://f1b0-gh.github.io/astrok/)
 
-**Published beta 0.1.0-beta.2.** All eight packages are available on npm. See the
-[tagged source](https://github.com/f1b0-gh/astrok/tree/v0.1.0-beta.2), [changes](CHANGELOG.md) and
+**Astrok 0.2.0-beta.1.** Keep all eight packages on the same version. See the
+[tagged source](https://github.com/f1b0-gh/astrok/tree/v0.2.0-beta.1), [changes](CHANGELOG.md) and
 [package integrity records](RELEASES.md).
 
 ## Build an application with a verifiable guide
@@ -68,20 +68,16 @@ have their own rules. Frontmatter stays in the source and is hidden on rendered 
 
 ## Try it
 
-You need Node 24.
+You need Node 26.
 
 ```sh
-git clone --branch v0.1.0-beta.2 https://github.com/f1b0-gh/astrok.git
+git clone --branch v0.2.0-beta.1 https://github.com/f1b0-gh/astrok.git
 cd astrok
-npm pkg set overrides.css-what=8.1.0
-npm install
-npm update semver
+npm ci
 npm run dev
 ```
 
-The beta.2 tag predates two security fixes. The override updates both paths from SVGO to `css-what`
-8.1.0, and the update command picks up the `semver` 7.8.6 fix. On the current main branch the
-lockfile includes both fixes. Use `npm ci` there.
+The workspace and CI use Node 26. The published packages also support Node 24.
 
 Open <http://127.0.0.1:4341/workspace/> for guides and interactive demos.
 
@@ -91,12 +87,12 @@ Open <http://127.0.0.1:4341/workspace/> for guides and interactive demos.
 
 ## Use it in your Astro project
 
-Use Node 24 and a compatible Astro 7 project. Set the override at the root of your npm project so it
+Use Node 26 and a compatible Astro 7 project. Set the override at the root of your npm project so it
 also covers Astro's SVG optimizer.
 
 ```sh
 npm pkg set overrides.css-what=8.1.0
-npm install --save-exact @astrokjs/astro@0.1.0-beta.2 @astrokjs/okf@0.1.0-beta.2 @astrojs/markdown-remark@7.4.0
+npm install --save-exact @astrokjs/astro@0.2.0-beta.1 @astrokjs/okf@0.2.0-beta.1 @astrojs/markdown-remark@7.4.0
 ```
 
 Follow the [installation guide](knowledge/getting-started.md#use-it-in-your-astro-project) for the
@@ -105,7 +101,7 @@ Astro configuration and required plain-page route.
 To check browser examples at build time, install the optional testing package.
 
 ```sh
-npm install --save-dev --save-exact @astrokjs/testing@0.1.0-beta.2
+npm install --save-dev --save-exact @astrokjs/testing@0.2.0-beta.1
 ```
 
 ### Optional interactions
