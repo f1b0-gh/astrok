@@ -21,6 +21,11 @@ This site is built with Astrok. Its reading pages come from the Markdown in
 Use **View Markdown** and **Agent manifest** below to compare a page with its published source. The
 interactive demos show what you can add to those pages.
 
+In the editor, type a heading and open the outline. Select the heading to jump back to its source.
+The
+[application guide](https://github.com/f1b0-gh/astrok/blob/main/knowledge/getting-started.md#add-help-to-an-interactive-application)
+explains how to reuse an article as in-app help and check an example before displaying its result.
+
 - [Workspace guide](guide.md) — Shared controls, local state and optional data requests.
 - [For AI agents](agents.md) — A ready-to-use prompt and links to exact sources.
 
