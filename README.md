@@ -73,9 +73,15 @@ You need Node 24.
 ```sh
 git clone --branch v0.1.0-beta.2 https://github.com/f1b0-gh/astrok.git
 cd astrok
-npm ci
+npm pkg set overrides.css-what=8.1.0
+npm install
+npm update semver
 npm run dev
 ```
+
+The beta.2 tag predates two security fixes. The override updates both paths from SVGO to `css-what`
+8.1.0, and the update command picks up the `semver` 7.8.6 fix. On the current main branch the
+lockfile includes both fixes. Use `npm ci` there.
 
 Open <http://127.0.0.1:4341/workspace/> for guides and interactive demos.
 
@@ -85,10 +91,12 @@ Open <http://127.0.0.1:4341/workspace/> for guides and interactive demos.
 
 ## Use it in your Astro project
 
-With Node 24 and a compatible Astro 7 project:
+Use Node 24 and a compatible Astro 7 project. Set the override at the root of your npm project so it
+also covers Astro's SVG optimizer.
 
 ```sh
-npm install --save-exact @astrokjs/astro@0.1.0-beta.2 @astrokjs/okf@0.1.0-beta.2 @astrojs/markdown-remark@7.3.9
+npm pkg set overrides.css-what=8.1.0
+npm install --save-exact @astrokjs/astro@0.1.0-beta.2 @astrokjs/okf@0.1.0-beta.2 @astrojs/markdown-remark@7.4.0
 ```
 
 Follow the [installation guide](knowledge/getting-started.md#use-it-in-your-astro-project) for the

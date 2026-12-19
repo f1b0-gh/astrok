@@ -39,7 +39,7 @@
     "test:editor:webkit": "playwright test --config playwright.editor.config.mjs"
   },
   "dependencies": {
-    "@astrojs/starlight": "0.43.1",
+    "@astrojs/starlight": "0.43.3",
     "@astrokjs/astro": "0.1.0-beta.2",
     "@astrokjs/okf": "0.1.0-beta.2",
     "@astrokjs/theme": "0.1.0-beta.2",
@@ -51,9 +51,9 @@
   "devDependencies": {
     "@antithesishq/bombadil": "0.9.0",
     "@astrojs/check": "0.9.12",
-    "@axe-core/playwright": "4.14.0",
+    "@axe-core/playwright": "4.14.1",
     "@playwright/test": "1.65.1",
-    "@types/node": "26.6.6",
+    "@types/node": "26.6.12",
     "fast-check": "5.0.1",
     "prettier": "3.10.1",
     "prettier-plugin-astro": "1.1.2",
@@ -63,5 +63,8 @@
     "packages/*",
     "examples/*"
   ],
-  "license": "MIT OR Apache-2.0"
+  "license": "MIT OR Apache-2.0",
+  "overrides": {
+    "css-what": "8.1.0"
+  }
 }
