@@ -8,9 +8,9 @@ interactions. Packages use the `@astrokjs` scope.
 
 [**See the live demo →**](https://f1b0-gh.github.io/astrok/)
 
-**Workspace version 0.1.0-beta.2.** See the [changes](CHANGELOG.md) and
-[published versions and checksums](RELEASES.md). The installation example uses the verified
-[0.1.0-beta.1 release](https://github.com/f1b0-gh/astrok/tree/v0.1.0-beta.1).
+**Published beta 0.1.0-beta.2.** All eight packages are available on npm. See the
+[tagged source](https://github.com/f1b0-gh/astrok/tree/v0.1.0-beta.2), [changes](CHANGELOG.md) and
+[package integrity records](RELEASES.md).
 
 ## Build an application with a verifiable guide
 
@@ -25,11 +25,8 @@ updated outline to select it.
   [runtime](packages/runtime/README.md) and choose which public content can be
   [saved offline](packages/pwa/README.md).
 - [Verify an example](packages/testing/README.md#executable-documentation) against a real
-  application with lo-spec. Astrok checks the report and publishes a small receipt. A change to a
+  application with lo-spec. Astrok checks the report and returns a small receipt. A change to a
   reviewed input invalidates the result. The application decides how to present the evidence.
-
-These features are in the beta.2 workspace. Use the [local packaging instructions](BUILDING.md) to
-try all eight packages together.
 
 ## What you get from one Markdown file
 
@@ -74,7 +71,7 @@ have their own rules. Frontmatter stays in the source and is hidden on rendered 
 You need Node 24.
 
 ```sh
-git clone https://github.com/f1b0-gh/astrok.git
+git clone --branch v0.1.0-beta.2 https://github.com/f1b0-gh/astrok.git
 cd astrok
 npm ci
 npm run dev
@@ -91,11 +88,17 @@ Open <http://127.0.0.1:4341/workspace/> for guides and interactive demos.
 With Node 24 and a compatible Astro 7 project:
 
 ```sh
-npm install @astrokjs/astro@0.1.0-beta.1 @astrokjs/okf@0.1.0-beta.1 @astrojs/markdown-remark@7.3.9
+npm install --save-exact @astrokjs/astro@0.1.0-beta.2 @astrokjs/okf@0.1.0-beta.2 @astrojs/markdown-remark@7.3.9
 ```
 
 Follow the [installation guide](knowledge/getting-started.md#use-it-in-your-astro-project) for the
 Astro configuration and required plain-page route.
+
+To check browser examples at build time, install the optional testing package.
+
+```sh
+npm install --save-dev --save-exact @astrokjs/testing@0.1.0-beta.2
+```
 
 ### Optional interactions
 
