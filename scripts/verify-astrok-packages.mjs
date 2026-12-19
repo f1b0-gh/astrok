@@ -41,7 +41,7 @@ try {
   await mkdir(path.dirname(receiptPath), { recursive: true });
   await mkdir(artifacts, { recursive: true });
   await run('npm', ['run', 'build:packages']);
-  const packages = ['okf', 'astro', 'runtime', 'theme', 'worker', 'testing'];
+  const packages = ['okf', 'astro', 'runtime', 'theme', 'worker', 'testing', 'pwa'];
   for (const name of packages) {
     await run('npm', [
       'pack',
@@ -155,6 +155,8 @@ import { inspectTables } from '@astrokjs/worker/spec';
 import { createLinkIndex } from '@astrokjs/worker/links';
 import { campaign } from '@astrokjs/testing/campaign';
 import { singleEffect } from '@astrokjs/testing';
+import {pwaIntegration,writePwa} from '@astrokjs/pwa';
+import {saveOffline} from '@astrokjs/pwa/browser';
 const text=(x:unknown):x is string=>typeof x==='string';
 const workerTask:Task<string,string>={name:'preview',input:text,output:text};
 createWorkerPool(workerTask,{spawn:()=>new Worker('preview.js')}).request('draft',{revision:1}) satisfies Promise<string>;
@@ -242,6 +244,10 @@ import {searchIndex,resolveArticle,exampleInputs,evidenceFor} from '@astrokjs/ok
 import {loadDeployment} from '@astrokjs/astro/deployment';
 import {createCommandQueue} from '@astrokjs/runtime';
 import {approvedHits,preserved} from '@astrokjs/testing';
+import {pwaIntegration} from '@astrokjs/pwa';
+import {saveOffline} from '@astrokjs/pwa/browser';
+assert.equal(typeof pwaIntegration, 'function');
+assert.equal(typeof saveOffline, 'function');
 const base=process.env.ASTROK_BASE;
 const {routes}=await loadDeployment('dist');
 const articles=await compileKnowledge({base,render:s=>s,policy:b=>b.documents.length>0});

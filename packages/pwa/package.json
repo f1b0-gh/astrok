@@ -1,0 +1,46 @@
+{
+  "name": "@astrokjs/pwa",
+  "version": "0.1.0-beta.1",
+  "type": "module",
+  "description": "Opt-in offline publication and service worker registration for Astrok deployments",
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE*",
+    "service-worker.js"
+  ],
+  "engines": {
+    "node": ">=24 <25"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./browser": {
+      "types": "./dist/browser.d.ts",
+      "import": "./dist/browser.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "check": "tsc -p tsconfig.json --noEmit"
+  },
+  "peerDependencies": {
+    "@astrokjs/astro": "0.1.0-beta.1",
+    "astro": "^7.4.13"
+  },
+  "license": "MIT OR Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/f1b0-gh/astrok.git",
+    "directory": "packages/pwa"
+  },
+  "homepage": "https://github.com/f1b0-gh/astrok/tree/main/packages/pwa#readme",
+  "bugs": {
+    "url": "https://github.com/f1b0-gh/astrok/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Add the optional `@astrokjs/pwa` package. Generate a standalone manifest and scoped service worker
+  from reviewed deployment files. Verify cached assets before activating an update and keep
+  registration under application control.
 - Update the workspace Solid runtime, renderer and signals to 2.0.5 and the native compiler to
   2.0.4. Keep the Vite plugin at 3.0.1 and the existing Solid peer minimums at ^2.0.1.
 

@@ -47,7 +47,7 @@ The documentation example opts into the JSON graph. SQLite generation is off by 
 enables the JSON graph, with SQLite disabled.
 
 To try unreleased workspace changes in another local project, run `npm run build:packages` and pack
-the six packages as shown in [Releasing](RELEASING.md). Install the resulting six `.tgz` paths
+the seven packages as shown in [Releasing](RELEASING.md). Install the resulting seven `.tgz` paths
 together with `npm install /absolute/path/to/artifacts/release/<file>.tgz …` in that project.
 Install the Astro/Solid peer dependencies matching the workspace manifests for the features you use.
 `npm run verify:packages` exercises this workflow in an automatically created independent consumer.

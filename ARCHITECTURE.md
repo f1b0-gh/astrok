@@ -10,6 +10,7 @@ graph index is optional.
 | [`@astrokjs/runtime`](packages/runtime/README.md) | Shared state, requests and optional hypermedia interactions              |
 | [`@astrokjs/theme`](packages/theme/README.md)     | Styles, fonts, tokens and logos                                          |
 | [`@astrokjs/worker`](packages/worker/README.md)   | Bounded computation and knowledge search                                 |
+| [`@astrokjs/pwa`](packages/pwa/README.md)         | Application manifest, scoped offline cache and browser registration      |
 | [`@astrokjs/testing`](packages/testing/README.md) | Interaction checks and claim inventories                                 |
 
 Each site owns its Markdown bundle. `knowledge/` contains the Astrok user guide;
@@ -114,3 +115,8 @@ draft text, focus and receipts on the page. The development-only
 [testing package](packages/testing/README.md) checks observable interactions and associates reviewed
 metadata with scoped evidence. The application owns the fixtures, allowed origins and authority
 checks. Generated actions and private traces stay outside browser distributions.
+
+The optional [PWA package](packages/pwa/README.md) publishes a manifest and a service worker after
+the static inventory is available. The application chooses public assets, a launch page and an
+optional offline fallback. Registration is explicit. Each scoped cache version is verified before
+activation. Room data and writes stay with the application.
