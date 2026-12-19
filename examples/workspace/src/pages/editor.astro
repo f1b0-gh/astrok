@@ -86,6 +86,10 @@ const guide = articles.get('guide')!;
         <input type="checkbox" name="drop" /> Lose the next reply after saving
       </label>
       <p id="preview" aria-label="Plain text preview"></p>
+      <details id="structure">
+        <summary>Headings and code blocks</summary>
+        <div data-outline></div>
+      </details>
       <button disabled id="save">
         Save copy
       </button>
@@ -97,6 +101,30 @@ const guide = articles.get('guide')!;
   </article>
 </Layout>
 <style>
+  #structure {
+    margin-bottom: 0.6rem;
+  }
+  #structure summary {
+    cursor: pointer;
+    padding-block: 0.7rem;
+  }
+  #structure :global(button) {
+    overflow-wrap: anywhere;
+    max-width: 100%;
+  }
+  #structure :global(pre) {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    max-height: 16rem;
+    overflow: auto;
+  }
+  #structure :global(mark) {
+    background: #fae9a1;
+    color: #141414;
+  }
+  #structure :global(mark[data-kind='fence']) {
+    background: #b7e5df;
+  }
   #preview {
     white-space: pre-wrap;
     overflow-wrap: anywhere;
@@ -180,6 +208,7 @@ const guide = articles.get('guide')!;
     openKnowledge,
   } from '@astrokjs/runtime/mobile';
   import { bindSearch, bindPreview } from '../client/editor';
+  import { bindStructure } from '../client/structure';
   const lifecycle = new AbortController();
   const { signal } = lifecycle;
   const editor = document.querySelector<HTMLElement>('#editor')!;
@@ -214,6 +243,7 @@ const guide = articles.get('guide')!;
   const drop = form.querySelector<HTMLInputElement>('[name=drop]')!;
   const input = form.querySelector<HTMLTextAreaElement>('textarea')!;
   bindPreview(input, document.getElementById('preview')!, signal);
+  bindStructure(input, document.querySelector<HTMLDetailsElement>('#structure')!, signal);
   // Simulate one authoritative document, including its latest receipt, in memory.
   let revision = 0;
   let latest: { id: string; text: string; revision: number } | undefined;

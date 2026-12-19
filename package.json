@@ -19,7 +19,7 @@
     "test:graph": "npm run build --workspace @astrokjs/okf && node --test tests/graph*.ts",
     "check:graph": "tsc -p tsconfig.graph.json",
     "index:sqlite": "npm run graph -- build --sqlite",
-    "build:packages": "npm run build --workspace @astrokjs/theme && npm run build --workspace @astrokjs/okf && npm run build --workspace @astrokjs/astro && npm run build --workspace @astrokjs/runtime && npm run build --workspace @astrokjs/worker && npm run build --workspace @astrokjs/testing && npm run build --workspace @astrokjs/pwa",
+    "build:packages": "npm run build --workspace @astrokjs/theme && npm run build --workspace @astrokjs/okf && npm run build --workspace @astrokjs/astro && npm run build --workspace @astrokjs/runtime && npm run build --workspace @astrokjs/worker && npm run build --workspace @astrokjs/testing && npm run build --workspace @astrokjs/pwa && npm run build --workspace @astrokjs/syntax",
     "test:runtime": "npm run test --workspace @astrokjs/runtime",
     "verify:packages": "node scripts/verify-astrok-packages.mjs",
     "verify:astrok": "npm run build:packages && npm run validate:okf && npm run test:runtime && npm run test:properties && node --test tests/packages.test.mjs && npm run check --workspace @astrokjs/example-workspace && npm run build --workspace @astrokjs/example-workspace && npm run test:browser && npm run verify:packages",

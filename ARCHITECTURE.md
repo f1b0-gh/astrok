@@ -11,6 +11,7 @@ graph index is optional.
 | [`@astrokjs/theme`](packages/theme/README.md)     | Styles, fonts, tokens and logos                                          |
 | [`@astrokjs/worker`](packages/worker/README.md)   | Bounded computation and knowledge search                                 |
 | [`@astrokjs/pwa`](packages/pwa/README.md)         | Application manifest, scoped offline cache and browser registration      |
+| [@astrokjs/syntax](packages/syntax/README.md)     | Reviewed Rust source links and incremental Markdown outlines             |
 | [`@astrokjs/testing`](packages/testing/README.md) | Interaction checks and claim inventories                                 |
 
 Each site owns its Markdown bundle. `knowledge/` contains the Astrok user guide;
@@ -120,3 +121,16 @@ The optional [PWA package](packages/pwa/README.md) publishes a manifest and a se
 the static inventory is available. The application chooses public assets, a launch page and an
 optional offline fallback. Registration is explicit. Each scoped cache version is verified before
 activation. Room data and writes stay with the application.
+
+## Source references and draft structure
+
+The optional [syntax package](packages/syntax/README.md) resolves qualified Rust functions from
+explicitly reviewed files supplied by the publisher. The result is a source location or a stale
+reference. Proof results, immutable revision selection and approval for publication belong to the
+consuming project.
+
+The editor loads a separate Markdown worker on opening the outline. Each editor owns one parser and
+one active request. Rapid input replaces only the pending snapshot. The worker edits the previous
+syntax tree to match the next snapshot, so skipped revisions and idle restarts require no delta
+recovery. Closing the page disposes the pool. The ordinary preview and publication continue to use
+their existing Markdown processors.

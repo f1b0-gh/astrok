@@ -15,14 +15,17 @@
     "@astrokjs/astro": "0.1.0-beta.1",
     "@astrokjs/okf": "0.1.0-beta.1",
     "@astrokjs/runtime": "0.1.0-beta.1",
+    "@astrokjs/syntax": "0.1.0-beta.1",
     "@astrokjs/theme": "0.1.0-beta.1",
     "@astrokjs/worker": "0.1.0-beta.1",
+    "@lumis-sh/wasm-markdown": "0.26.5",
     "@solidjs/web": "2.0.5",
     "astro": "7.4.13",
     "decode-named-character-reference": "1.3.0",
     "mdast-util-from-markdown": "2.1.0",
     "mdast-util-to-string": "4.0.0",
     "solid-js": "2.0.5",
+    "web-tree-sitter": "0.27.3",
     "zod": "4.6.7"
   },
   "devDependencies": {

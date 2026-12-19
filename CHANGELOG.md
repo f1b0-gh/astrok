@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Add `@astrokjs/syntax` for Rust source references and opt-in incremental Markdown editing. The
+  workspace editor loads the syntax worker only when a writer opens the outline.
+
 - Add the optional `@astrokjs/pwa` package. Generate a standalone manifest and scoped service worker
   from reviewed deployment files. Verify cached assets before activating an update and keep
   registration under application control.

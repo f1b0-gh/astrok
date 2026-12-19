@@ -434,6 +434,45 @@ test('preview and search use independent workers and preserve the draft and rece
   singleEffect(0, after.revision, after.writes);
   expect(after.draft).toBe(before.draft);
 });
+test('the optional outline keeps its parser across rapid edits and navigates to the latest block', async ({
+  page,
+}) => {
+  const wasm = [],
+    workers = [];
+  page.on('request', (r) => {
+    if (r.url().includes('.wasm')) wasm.push(r.url());
+  });
+  page.on('worker', (worker) => {
+    if (worker.url().includes('outline.worker')) workers.push(worker.url());
+  });
+  await page.goto(base + 'guide/');
+  await page.goto(base + 'editor/');
+  const draft = page.locator('textarea');
+  await draft.fill('# First');
+  await expect(page.locator('#preview')).toHaveText('First');
+  expect(wasm).toHaveLength(0);
+  await page.locator('#structure summary').click();
+  await expect(page.locator('#structure button')).toContainText('First');
+  await draft.fill('# Old');
+  await draft.fill('# 🌱 New\n\n~~~rust\n# hidden\n~~~\n');
+  const buttons = page.locator('#structure button');
+  await expect(buttons).toHaveCount(2);
+  await expect(buttons.first()).toHaveText('1 · Heading · 🌱 New');
+  await expect(buttons.last()).toHaveText('3 · Fence · rust');
+  await buttons.last().click();
+  await expect(draft).toBeFocused();
+  const selected = await draft.evaluate((d) => {
+    if (!(d instanceof HTMLTextAreaElement)) throw Error('Expected the draft textarea');
+    return d.value.slice(d.selectionStart, d.selectionEnd);
+  });
+  expect(selected).toBe('~~~rust\n# hidden\n~~~\n');
+  expect(workers).toHaveLength(1);
+  expect(wasm.some((url) => url.includes('tree-sitter-markdown'))).toBe(true);
+  expect(wasm.every((url) => new URL(url).pathname.startsWith(base) && !url.includes('rust'))).toBe(
+    true,
+  );
+});
+
 test('blocked workers keep plain text editing and approved links available', async ({ page }) => {
   await page.addInitScript(() => {
     window.Worker = class {
@@ -445,6 +484,8 @@ test('blocked workers keep plain text editing and approved links available', asy
   await page.goto(base + 'editor/');
   await page.fill('textarea', 'My draft');
   await expect(page.locator('#preview')).toContainText('Preview unavailable');
+  await page.locator('#structure summary').click();
+  await expect(page.locator('[data-outline]')).toContainText('Outline unavailable');
   await page.click('#save');
   await expect(page.getByRole('status')).toContainText('Saved revision 1 · My draft');
   await page.click('#help');

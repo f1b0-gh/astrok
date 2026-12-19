@@ -5,7 +5,7 @@ import workspace from './playwright.astrok.config.mjs';
 export default defineConfig({
   ...workspace,
   testMatch: ['astrok-browser.spec.mjs'],
-  grep: /private editor|editor keeps|preview and search|blocked workers/,
+  grep: /private editor|editor keeps|preview and search|optional outline|blocked workers/,
   use: { baseURL: workspace.use.baseURL, trace: 'retain-on-failure' },
   projects: [
     { name: 'phone', use: { ...devices['iPhone 13'] } },
