@@ -8,7 +8,9 @@ process.env.NODE_ENV = 'development';
 // Keep Solid compilation independent while making edits visible to Astro dev.
 // Astro can request the previous module while a second rebuild is starting.
 // Keep it available; production builds still clean their output normally.
-const watcher = await build({ build: { watch: {}, emptyOutDir: false } });
+// Astro's Vite watcher suppresses changes to the same output for 50 ms.
+// Coalesce quick saves before writing so the browser receives the last edit.
+const watcher = await build({ build: { watch: { buildDelay: 75 }, emptyOutDir: false } });
 await new Promise((resolve, reject) => {
   const ready = (event) => {
     if (event.code === 'ERROR') {
