@@ -12,13 +12,73 @@ const guide = articles.get('guide')!;
 ---
 
 <Layout title="Practice editor">
-  <article>
+  <article id="editor" data-expanded="true">
     <h1>Practice editor</h1>
     <div set:html={await guide.render({ excerpt: true })} />
     <p>
       Edit a private copy of the <a href={guide.url}>guide</a> summary. Refresh to discard it.
     </p>
-    <form>
+    <div
+      id="diagram"
+      tabindex="0"
+      role="group"
+      aria-label="Saving a copy. Use plus and minus to zoom, arrows to pan and zero to fit."
+    >
+      <svg
+        viewBox="0 0 360 80"
+        role="img"
+        aria-label="A draft becomes a saved revision with a receipt."
+      >
+        <path d="M56 40H302m-184-6 7 6-7 6m115-12 7 6-7 6" fill="none" stroke="currentColor" />
+        {['Draft', 'Revision', 'Receipt'].map((label, i) => (
+          <g transform={`translate(${60 + 120 * i} 40)`}>
+            <rect
+              x="-46"
+              y="-19"
+              width="92"
+              height="38"
+              rx="8"
+              fill="var(--ground)"
+              stroke="currentColor"
+            />
+            <text y="5" font-size="15" text-anchor="middle" fill="currentColor">
+              {label}
+            </text>
+          </g>
+        ))}
+      </svg>
+    </div>
+    <div class="tools">
+      <button id="enlarge" aria-label="Zoom in">
+        +
+      </button>
+      <button id="shrink" aria-label="Zoom out">
+        −
+      </button>
+      <button id="fit">Fit</button>
+      <button id="help">Editing help</button>
+    </div>
+    <dialog aria-labelledby="guidance">
+      <h2 id="guidance">Editing help</h2>
+      <button id="close">Close help</button>
+      <p>
+        Save a draft to create one revision. If its reply is lost, retry the same save to recover
+        its receipt. Your edits stay in this tab.
+      </p>
+      <label>
+        Find an article <input type="search" data-index={base + 'okf/search.json'} />
+      </label>
+      <p id="matches" aria-live="polite"></p>
+      {[...articles.values()].map((article) => (
+        <a target="_blank" rel="noopener" data-article={article.id} href={article.url}>
+          {article.title}
+        </a>
+      ))}
+    </dialog>
+    <button id="draft" aria-expanded="true" aria-controls="editing">
+      Edit summary
+    </button>
+    <form id="editing">
       <label>
         Summary <textarea required name="summary" rows="4">{guide.summary}</textarea>
       </label>
@@ -35,8 +95,121 @@ const guide = articles.get('guide')!;
     <p role="status">JavaScript is required to save this practice copy.</p>
   </article>
 </Layout>
+<style>
+  #editor {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  #diagram {
+    position: relative;
+    overflow: hidden;
+    touch-action: none;
+    user-select: none;
+    height: clamp(7rem, 20dvh, 12rem);
+    border: 1px solid var(--hairline);
+    border-radius: 1rem;
+  }
+  .tools {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    margin-block: 0.6rem;
+  }
+  #editor button,
+  dialog a,
+  label {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  #editor button {
+    padding: 0.4rem 0.7rem;
+  }
+  #editing {
+    margin-top: 1rem;
+  }
+  #editor[data-expanded='false'] form,
+  #editor [hidden] {
+    display: none;
+  }
+  label,
+  textarea,
+  dialog a {
+    display: block;
+  }
+  textarea,
+  input[type='search'] {
+    width: 100%;
+    font: inherit;
+    color: inherit;
+    background: var(--ground);
+    border: 1px solid var(--hairline);
+    padding: 0.5rem;
+  }
+  textarea {
+    max-height: calc(var(--app-height, 100dvh) * 0.38);
+  }
+  dialog {
+    width: min(92vw, 30rem);
+    max-height: calc(var(--app-height, 100dvh) - 2rem);
+    background: var(--ground);
+    color: var(--ink);
+    border: 1px solid var(--hairline);
+    border-radius: 1rem;
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+  dialog::backdrop {
+    background: #0008;
+  }
+</style>
 <script>
   import { createCommandQueue } from '@astrokjs/runtime';
+  import {
+    bindAppShell,
+    bindBottomSheet,
+    bindKnowledgeSearch,
+    connectionStatus,
+    createAppLifecycle,
+    createZoomableSurface,
+    openKnowledge,
+  } from '@astrokjs/runtime/mobile';
+  import { searchIndex } from '@astrokjs/okf/browser';
+  const lifecycle = new AbortController();
+  const { signal } = lifecycle;
+  const editor = document.querySelector<HTMLElement>('#editor')!;
+  const button = (id: string) => editor.querySelector<HTMLButtonElement>('#' + id)!;
+  bindAppShell(editor, signal);
+  bindBottomSheet(button('draft'), editor, signal);
+  const surface = createZoomableSurface(document.querySelector<HTMLElement>('#diagram')!, {
+    aspect: 4.5,
+    signal,
+  });
+  button('enlarge').onclick = () => surface.zoom(surface.scale + 0.5);
+  button('shrink').onclick = () => surface.zoom(surface.scale - 0.5);
+  button('fit').onclick = () => surface.zoom(1);
+  const help = editor.querySelector('dialog')!;
+  button('help').onclick = () => openKnowledge(help, button('help'));
+  button('close').onclick = () => help.close();
+  const search = help.querySelector('input')!;
+  const filter = (ids?: Set<string>, failed = false) => {
+    for (const a of help.querySelectorAll<HTMLAnchorElement>('[data-article]'))
+      a.hidden = !!ids && !ids.has(a.dataset.article!);
+    document.getElementById('matches')!.textContent = failed
+      ? 'Search unavailable. Browse the links below.'
+      : ids?.size === 0
+        ? 'No matching articles.'
+        : '';
+  };
+  bindKnowledgeSearch(
+    search,
+    async () => {
+      const r = await fetch(search.dataset.index!);
+      if (!r.ok) throw Error('Search unavailable');
+      return r.json();
+    },
+    (data, query) => filter(new Set(searchIndex(data, query))),
+    (failed) => filter(undefined, failed),
+    signal,
+  );
   const form = document.querySelector('form')!;
   const save = form.querySelector<HTMLButtonElement>('#save')!;
   const retry = form.querySelector<HTMLButtonElement>('#retry')!;
@@ -80,16 +253,34 @@ const guide = articles.get('guide')!;
     } else
       status.textContent = retry.hidden
         ? 'Review the current revision.'
-        : 'Reply lost. Retry to recover the receipt.';
+        : connectionStatus('uncertain');
   }
   save.disabled = false;
   status.textContent = 'Ready to edit.';
+  createAppLifecycle({
+    signal,
+    offline() {
+      status.textContent = edits.paused('guide')
+        ? connectionStatus('uncertain')
+        : 'Offline. Your practice copy stays in this tab.';
+    },
+    resume() {
+      if (edits.paused('guide')) status.textContent = connectionStatus('uncertain');
+      else if (revision !== (latest?.revision ?? 0)) {
+        save.disabled = true;
+        status.textContent = connectionStatus('conflict');
+      } else status.textContent = 'Ready to edit. Revision ' + revision;
+    },
+  });
   form.addEventListener('submit', (e) => {
     e.preventDefault();
     void submit(false);
   });
   retry.addEventListener('click', () => void submit(true));
   window.addEventListener('pagehide', (e) => {
-    if (!e.persisted) edits.dispose();
+    if (!e.persisted) {
+      lifecycle.abort();
+      edits.dispose();
+    }
   });
 </script>

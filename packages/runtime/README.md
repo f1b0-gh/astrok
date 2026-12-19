@@ -202,3 +202,26 @@ resends the original bytes. A rejection or conflict cancels queued successors so
 reconcile. Dispose on teardown to abort active requests and settle waiters. Disposal cannot undo a
 server commit. The queue keeps no persistent state and the host must deduplicate receipts. See the
 workspace practice editor for a lost-response example.
+
+## Mobile controls
+
+Import the optional DOM helpers from `@astrokjs/runtime/mobile` in an interactive island. Pass one
+AbortSignal for the island and abort it on teardown. The workspace editor demonstrates how to keep
+the draft in the application and preserve the original save after a lost reply.
+
+- `bindAppShell(element, signal)` sets `--app-height` and `--app-top` from the visual viewport. Use
+  these with viewport unit fallbacks and safe area padding.
+  `bindBottomSheet(trigger, sheet, signal)` synchronizes `aria-expanded` and `data-expanded` and
+  returns a function for changing the state. Keep the trigger outside the collapsible section.
+- `createZoomableSurface(frame, { aspect, signal, changed })` fits the first element child into a
+  positioned, clipped frame. Set `touch-action: none` only on the drawing area so the browser
+  handles gestures elsewhere. Provide buttons for `zoom(scale)` and `zoom(1)`. Plus, minus and zero
+  work from the keyboard. Arrow keys pan when the frame has focus. Use `centerOn(element)` for a
+  selected feature.
+- `openKnowledge(dialog, opener)` restores focus and ancestor scroll positions.
+  `bindKnowledgeSearch(input, load, update, reset, signal)` requests data on first input. Leave
+  ordinary navigation available before scripts run and on failure.
+- `createAppLifecycle({ signal, suspend, resume, offline })` coordinates page visibility, page
+  restoration and connectivity events. `connectionStatus(state)` supplies default labels. Suspend
+  obsolete reads, reconcile against the authoritative view on resume and keep uncertain writes
+  paused until the user asks for recovery.

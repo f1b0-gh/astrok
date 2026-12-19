@@ -97,3 +97,8 @@ signature. Build private state elsewhere.
 The runtime separates replaceable reads from scoped FIFO writes. The application supplies the
 encoder, the transport and the public context for choosing articles. Only the server can decide
 authorization, conflicts, durable receipt retention and transactional side effects.
+
+The optional runtime mobile entry point owns DOM gestures, sheet focus, dialog return and foreground
+events. Its surface keeps the center in drawing coordinates across viewport changes. Applications
+supply connection state, revision validation, accessible alternatives to gestures and explicit
+retry. The static article path imports none of these controls.

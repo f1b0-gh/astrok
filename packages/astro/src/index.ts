@@ -60,10 +60,13 @@ export function okfIntegration(options: OkfOptions = {}): AstroIntegration {
         // source markers remain in place to authorize subsequent generations.
         for (const name of ['okf', ...(parsed.graph ? ['graph'] : [])]) {
           const marker = path.join(outputDir, name, '.astrok-owned.json');
-          const value = await readFile(marker, 'utf8').catch((error: unknown) => {
-            if (error instanceof Error && 'code' in error && error.code === 'ENOENT') return null;
+          let value: string;
+          try {
+            value = await readFile(marker, 'utf8');
+          } catch (error) {
+            if (error instanceof Error && 'code' in error && error.code === 'ENOENT') continue;
             throw error;
-          });
+          }
           if (value === '{"owner":"@astrok/okf","version":1}\n') await unlink(marker);
         }
       },

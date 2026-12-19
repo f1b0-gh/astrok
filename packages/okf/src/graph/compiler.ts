@@ -86,10 +86,12 @@ export async function compileIndex({
 } = {}): Promise<{ graph: Graph; database: string }> {
   await assertOutside(root, database);
   const graph = projectGraph((await readBundle(root)) as Bundle);
-  const previous = await readFile(database).catch((error) => {
-    if (error.code !== 'ENOENT') throw error;
-    return undefined;
-  });
+  let previous: Uint8Array | undefined;
+  try {
+    previous = await readFile(database);
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
+  }
   await atomicWrite(database, await serializeGraph(graph, previous));
   return { graph, database };
 }

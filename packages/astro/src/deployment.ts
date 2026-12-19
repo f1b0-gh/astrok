@@ -54,13 +54,11 @@ export type DeploymentFile = z.infer<typeof file>;
 
 function publicType(path: string): string | undefined {
   const parts = path.split('/');
-  if (
+  const excluded =
     parts.some((part) => !part || part.startsWith('.') || /[\\?#\0]/.test(part)) ||
     /^(?:api|local|private|src|node_modules|_server)(?:\/|$)/i.test(path) ||
-    /(?:^|\/)(?:package(?:-lock)?|tsconfig|astrok-deployment|manifest\.vite)\.json$/i.test(path)
-  )
-    return undefined;
-  return types.get(extname(path).toLowerCase());
+    /(?:^|\/)(?:package(?:-lock)?|tsconfig|astrok-deployment|manifest\.vite)\.json$/i.test(path);
+  return excluded ? undefined : types.get(extname(path).toLowerCase());
 }
 function basePath(value: string): string {
   const base = normalizeBase(value);

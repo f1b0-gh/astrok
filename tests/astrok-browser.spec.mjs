@@ -320,3 +320,42 @@ test('the guide launches a private editor that can recover one lost receipt', as
     'Practice revision',
   );
 });
+
+test('editor keeps a draft across help, rotation and interruption', async ({ page }) => {
+  const requests = [];
+  page.on('request', (req) => {
+    if (req.url().endsWith('/okf/search.json')) requests.push(req.url());
+  });
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto(base + 'editor/');
+  const summary = page.getByRole('textbox', { name: 'Summary', exact: true });
+  await summary.fill('Local revision');
+  const help = page.getByRole('button', { name: 'Editing help' });
+  await help.click();
+  expect(requests).toHaveLength(0);
+  await page.getByRole('searchbox').fill('hosted sample');
+  await expect(page.locator('dialog a:visible')).toHaveCount(1);
+  expect(requests).toHaveLength(1);
+  await page.setViewportSize({ width: 640, height: 320 });
+  await page.getByRole('button', { name: 'Close help' }).click();
+  await expect(help).toBeFocused();
+  await expect(summary).toHaveValue('Local revision');
+  await page.getByRole('button', { name: 'Edit summary' }).click();
+  await expect(summary).toBeHidden();
+  const surface = page.locator('#diagram');
+  await surface.press('+');
+  await expect(surface).toHaveAttribute('data-zoom', '1.50');
+  await surface.press('ArrowDown');
+  await surface.press('0');
+  await expect(surface).toHaveAttribute('data-zoom', '1.00');
+  await page.getByRole('button', { name: 'Edit summary' }).click();
+  await page.getByRole('checkbox').check();
+  await page.locator('#save').click();
+  await page.evaluate(() => {
+    window.dispatchEvent(new PageTransitionEvent('pagehide', { persisted: true }));
+    window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }));
+  });
+  await expect(page.getByRole('status')).toContainText('Reply lost');
+  await page.locator('#retry').click();
+  await expect(page.getByRole('status')).toContainText('Saved revision 1 · Local revision');
+});

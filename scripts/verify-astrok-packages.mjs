@@ -263,22 +263,15 @@ edits.dispose();
   receipt.designAudits = [];
   for (const directory of await readdir(browserOutput, { withFileTypes: true })) {
     if (!directory.isDirectory()) continue;
-    const metric = await readFile(
-      path.join(browserOutput, directory.name, 'payload.json'),
-      'utf8',
-    ).catch((error) => {
-      if (error.code === 'ENOENT') return null;
-      throw error;
-    });
-    if (metric) receipt.browserMetrics.push(JSON.parse(metric));
-    const design = await readFile(
-      path.join(browserOutput, directory.name, 'design-audit.json'),
-      'utf8',
-    ).catch((error) => {
-      if (error.code === 'ENOENT') return null;
-      throw error;
-    });
-    if (design) receipt.designAudits.push(JSON.parse(design));
+    const folder = path.join(browserOutput, directory.name);
+    const files = await readdir(folder);
+    for (const [file, collection] of [
+      ['payload.json', receipt.browserMetrics],
+      ['design-audit.json', receipt.designAudits],
+    ]) {
+      if (files.includes(file))
+        collection.push(JSON.parse(await readFile(path.join(folder, file), 'utf8')));
+    }
   }
   if (receipt.designAudits.length !== 4)
     throw new Error('Expected both themes and viewports in design audit');

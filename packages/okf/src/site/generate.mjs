@@ -50,11 +50,11 @@ async function syncFiles(directory, files) {
   for (const [file, data] of files) {
     const full = path.join(directory, file);
     const bytes = Buffer.from(data);
-    const old = await readFile(full).catch((error) => {
+    try {
+      if ((await readFile(full)).equals(bytes)) continue;
+    } catch (error) {
       if (error.code !== 'ENOENT') throw error;
-      return null;
-    });
-    if (old?.equals(bytes)) continue;
+    }
     await mkdir(path.dirname(full), { recursive: true });
     await writeFile(full, bytes);
   }

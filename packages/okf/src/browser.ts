@@ -50,12 +50,13 @@ export function resolveArticle<T extends ArticleVariant>(
         (a.requires ?? []).every((k) => c.capabilities.includes(k)),
     );
   const exact = matches(context);
-  if (exact) return exact;
-  for (const alternate of fallback?.(context) ?? []) {
-    const match = matches(alternate);
-    if (match) return match;
+  if (exact || !fallback) return exact;
+  let match: T | undefined;
+  for (const alternate of fallback(context)) {
+    match = matches(alternate);
+    if (match) break;
   }
-  return undefined;
+  return match;
 }
 
 export interface PublicExample<T> {
