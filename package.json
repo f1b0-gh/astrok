@@ -39,7 +39,7 @@
     "test:editor:webkit": "playwright test --config playwright.editor.config.mjs"
   },
   "dependencies": {
-    "@astrojs/starlight": "0.43.1",
+    "@astrojs/starlight": "0.43.3",
     "@astrokjs/astro": "0.1.0-beta.2",
     "@astrokjs/okf": "0.1.0-beta.2",
     "@astrokjs/theme": "0.1.0-beta.2",
