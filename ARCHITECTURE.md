@@ -136,3 +136,8 @@ recovery. The editor keeps the previous outline visible while a request is pendi
 navigation to outdated text. It checks the returned ranges before updating buttons, highlights and
 plain text in place. Closing the outline releases the rendered rows. Closing the page disposes the
 pool. The ordinary preview and publication continue to use their existing Markdown processors.
+
+The Node-only `@astrokjs/testing/examples` entry checks native lo-spec reports against a reviewed
+web bundle. Each application supplies its accepted cases and exact input bytes. Only the case
+identifiers, source lines and fingerprints are retained for rendering. The native CLI owns baseline
+acceptance and execution. This path does not produce formal proofs.

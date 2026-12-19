@@ -7,12 +7,18 @@
     "README.md",
     "LICENSE",
     "campaign.mjs",
-    "campaign.d.mts"
+    "campaign.d.mts",
+    "examples.mjs",
+    "examples.d.mts"
   ],
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
+    },
+    "./examples": {
+      "types": "./examples.d.mts",
+      "import": "./examples.mjs"
     },
     "./campaign": {
       "types": "./campaign.d.mts",

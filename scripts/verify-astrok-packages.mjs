@@ -154,6 +154,9 @@ import { bindIndexSearch } from '@astrokjs/worker/knowledge';
 import { inspectTables } from '@astrokjs/worker/spec';
 import { createLinkIndex } from '@astrokjs/worker/links';
 import { campaign } from '@astrokjs/testing/campaign';
+import { reviewWebExamples, type WebReview, type WebReceipt } from '@astrokjs/testing/examples';
+declare const reviewed: WebReview;
+reviewWebExamples(reviewed).accept({}) satisfies WebReceipt;
 import { singleEffect } from '@astrokjs/testing';
 import {pwaIntegration,writePwa} from '@astrokjs/pwa';
 import {locateRustFunction,type Resolution} from '@astrokjs/syntax';
@@ -248,6 +251,8 @@ import {searchIndex,resolveArticle,exampleInputs,evidenceFor} from '@astrokjs/ok
 import {loadDeployment} from '@astrokjs/astro/deployment';
 import {createCommandQueue} from '@astrokjs/runtime';
 import {approvedHits,preserved} from '@astrokjs/testing';
+import {reviewWebExamples} from '@astrokjs/testing/examples';
+assert.throws(()=>reviewWebExamples({cases:[]}),/case count/);
 import {pwaIntegration} from '@astrokjs/pwa';
 import {locateRustFunction} from '@astrokjs/syntax';
 const located=await locateRustFunction([{path:'src/lib.rs',module:'demo',source:'pub fn hit() {}'}],{revision:'a'.repeat(40),symbol:'demo::hit'});
