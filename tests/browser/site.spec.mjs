@@ -12,7 +12,13 @@ test('renders canonical documents, working links and code without YAML metadata'
     .getByRole('link', { name: 'Getting started', exact: true })
     .click();
   await expect(page).toHaveURL(/\/getting-started\/$/);
-  await expect(page.locator('pre').first()).toContainText('npm ci');
+  const taggedInstall = page.locator('pre').first();
+  await expect(taggedInstall).toContainText('npm pkg set overrides.css-what=8.1.0');
+  await expect(taggedInstall).toContainText('npm install');
+  await expect(taggedInstall).toContainText('npm update semver');
+  await expect(
+    page.locator('.sl-markdown-content').getByText('npm ci', { exact: true }),
+  ).toHaveCount(1);
   await page.goto('/');
   await page
     .locator('.sl-markdown-content')
