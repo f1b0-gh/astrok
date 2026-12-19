@@ -1,5 +1,27 @@
 # Published beta packages
 
+## 0.1.0-beta.2
+
+[Tagged source](https://github.com/f1b0-gh/astrok/tree/v0.1.0-beta.2) ·
+[Release notes](https://github.com/f1b0-gh/astrok/releases/tag/v0.1.0-beta.2)
+
+All eight packages were published under the `next` tag. The four first releases (Worker, Testing,
+PWA and Syntax) also received `latest`. The original four kept `latest` on beta.1. Use exact
+versions to install a consistent set. Each checksum covers the compressed file downloaded from npm.
+
+| Package                                                                                          | Registry integrity (SHA-512, base64)                                                                                                                           |
+| ------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [@astrokjs/astro 0.1.0-beta.2](https://www.npmjs.com/package/@astrokjs/astro/v/0.1.0-beta.2)     | [`sha512-4GyttIjGK5mHlL2NwxFG4PBGGUFFGiOrlLZAkOqWfE82+9wMebiRW+SFruGWGhirsufPXJypU8cYKPUP4mvqXQ==`](https://registry.npmjs.org/@astrokjs/astro/0.1.0-beta.2)   |
+| [@astrokjs/okf 0.1.0-beta.2](https://www.npmjs.com/package/@astrokjs/okf/v/0.1.0-beta.2)         | [`sha512-ekAsEKOxpNFGx0ESLmyeWXOXUfOxxORXhy8SAINTwCQcifd7sf/J6oP1HneZDRmMsHIoAYL/+6XrPEPxuVywig==`](https://registry.npmjs.org/@astrokjs/okf/0.1.0-beta.2)     |
+| [@astrokjs/runtime 0.1.0-beta.2](https://www.npmjs.com/package/@astrokjs/runtime/v/0.1.0-beta.2) | [`sha512-rP4HkWwsV1iW4U0zWRhNLJkwveK6zfWbJ9SWtkaq2OhkJY8yB2b0psHsdr6wywjKVZ55CcRJEmS7TKhpdy25Ng==`](https://registry.npmjs.org/@astrokjs/runtime/0.1.0-beta.2) |
+| [@astrokjs/theme 0.1.0-beta.2](https://www.npmjs.com/package/@astrokjs/theme/v/0.1.0-beta.2)     | [`sha512-6djUUs9HI8fwjfzfATLNcTw2gKcm7/A71WEaS2RUabz7aD3pz6+a87bKyjdS1VZzW4+2brg4E/bCofvJQzTYjA==`](https://registry.npmjs.org/@astrokjs/theme/0.1.0-beta.2)   |
+| [@astrokjs/worker 0.1.0-beta.2](https://www.npmjs.com/package/@astrokjs/worker/v/0.1.0-beta.2)   | [`sha512-kHi5gxnOTXYKyQcw4WSwRnlnrI7AsMh8gZmL4YVWh0qyHYy7S1Udo6x54CoxH0+g40Ns/GEvAums7MXSSxnthA==`](https://registry.npmjs.org/@astrokjs/worker/0.1.0-beta.2)  |
+| [@astrokjs/testing 0.1.0-beta.2](https://www.npmjs.com/package/@astrokjs/testing/v/0.1.0-beta.2) | [`sha512-9QIAZXiET7rMRATBwLgZUKjXCf0prjimVEyGAPx1/ThfT5nvnKDM4zsVOKxc8xPZCv1GojB9dJbR7xa3nV8Ypw==`](https://registry.npmjs.org/@astrokjs/testing/0.1.0-beta.2) |
+| [@astrokjs/pwa 0.1.0-beta.2](https://www.npmjs.com/package/@astrokjs/pwa/v/0.1.0-beta.2)         | [`sha512-33Tz69zrt5hyKwqYEP4M1nLrCzecLhHXTSagF3dqPTU0NXB314cA5JFMKARjWW2Z3yP8I4LDLjjMGfExchYdHQ==`](https://registry.npmjs.org/@astrokjs/pwa/0.1.0-beta.2)     |
+| [@astrokjs/syntax 0.1.0-beta.2](https://www.npmjs.com/package/@astrokjs/syntax/v/0.1.0-beta.2)   | [`sha512-68BK3rvGf3JVkfqIVBTXLnmSav0qwy80pSAW4kkhIuC9ZuVbFOt9i1JI+O/3W8xrIyY0jQlEDBbc+slCVqbosg==`](https://registry.npmjs.org/@astrokjs/syntax/0.1.0-beta.2)  |
+
+## 0.1.0-beta.1
+
 The four npm packages were released as 0.1.0-beta.1. The source is tagged
 [v0.1.0-beta.1](https://github.com/f1b0-gh/astrok/tree/v0.1.0-beta.1). The registry records the
 SHA-512 integrity of each compressed tarball.
