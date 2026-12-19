@@ -47,7 +47,49 @@ The documentation example opts into the JSON graph. SQLite generation is off by 
 enables the JSON graph, with SQLite disabled.
 
 To try unreleased workspace changes in another local project, run `npm run build:packages` and pack
-the four packages as shown in [Releasing](RELEASING.md). Install the resulting four `.tgz` paths
+the eight packages as shown in [Releasing](RELEASING.md). Install the resulting eight `.tgz` paths
 together with `npm install /absolute/path/to/artifacts/release/<file>.tgz …` in that project.
 Install the Astro/Solid peer dependencies matching the workspace manifests for the features you use.
 `npm run verify:packages` exercises this workflow in an automatically created independent consumer.
+
+## Worker and interaction checks
+
+Run `npm run build:packages` then `npm run test:properties` for the worker and command models
+included in verification. Fast-check prints the seed, shrink path and minimized action schedule on
+failure. Set `FC_SEED` and `FC_PATH` when repeating the affected file with Node's test runner and
+`--conditions=browser`.
+
+`npm run bench:workers` writes `harness/workers.json`. Chromium compares the same synthetic
+30,000-term indexing task on the main thread, one worker, two workers and a blocked worker. Cold
+time includes the first computation. Request bytes count encoded JSON. Heap is the sampled main page
+heap, excluding worker isolates. Latency measures a queued synthetic input during indexing. Fourfold
+CPU throttling at phone dimensions is an approximation. Test physical devices separately.
+
+After `npm run build`, run `npm run bench:outline` to measure the built editor in Chromium. The
+benchmark serves the workspace on loopback port 4366 and writes `harness/outline.json`. It measures
+first opening, paste and 24 edits per draft at widths of 1,280 and 390 pixels. Each sample starts at
+input dispatch and records when the highlighted source matches the draft, then waits two animation
+frames. The median and p95 include those frames. This approximates a chance to paint. Compare builds
+on the same host and check actual phones separately.
+
+After `npm run build`, use `npm run test:explore` for a 15-second loopback editor campaign. Set
+`SECONDS_LIMIT` from 1 to 600. Use `INJECT_FAULT=1` for the duplicate save negative control. Use
+`REPLAY=path/to/capture.bin` or `SHRINK=path/to/capture.bin` with the same command, keeping the
+fault setting to reproduce it. A detected violation exits nonzero. Each attempt writes a new private
+directory under `harness/exploration`. Keep the original if a replay diverges. Stable browser and
+model regressions run in verification. Exploration is opt-in and requires a platform supported by
+the pinned Bombadil CLI.
+
+The benchmark also compares five shared-neighbor counts against a JavaScript reference. Its fixed
+WebAssembly module accepts two 32-bit link masks. It has no imports, loops or linear memory and runs
+inside a worker with a 32-byte input budget and three-second timeout. The browser must support
+WebAssembly and module workers. Keep WASI components and any verification authority on the native
+host.
+
+The example campaign writes an offline `claims.json` next to its trace. It records scoped browser
+observations for properties declared in the reviewed workspace guide. A missing required action
+fails exploration. Replays and shrinking cannot produce passing evidence.
+
+For the editor interruption cases in WebKit, install the matching browser with
+`npx playwright install webkit`, run `npm run build` and then `npm run test:editor:webkit`. The
+phone and tablet profiles exercise the same draft, preview, search, help and retry checks.

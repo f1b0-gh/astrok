@@ -86,17 +86,29 @@ export async function compileIndex({
 } = {}): Promise<{ graph: Graph; database: string }> {
   await assertOutside(root, database);
   const graph = projectGraph((await readBundle(root)) as Bundle);
-  const previous = await readFile(database).catch((error) => {
-    if (error.code !== 'ENOENT') throw error;
-    return undefined;
-  });
+  let previous: Uint8Array | undefined;
+  try {
+    previous = await readFile(database);
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
+  }
   await atomicWrite(database, await serializeGraph(graph, previous));
   return { graph, database };
 }
 
 /** Materialize an already projected graph; never reread canonical documents. */
 export async function serializeGraph(graph: Graph, previous?: Uint8Array): Promise<Uint8Array> {
-  const db = await WasmDatabase.open(previous);
+  // Validate migrations, including refusal of newer schemas. Never republish freed
+  // pages or FTS segments from a previously approved generation.
+  if (previous) {
+    const old = await WasmDatabase.open(previous);
+    try {
+      migrate(old);
+    } finally {
+      old.close();
+    }
+  }
+  const db = await WasmDatabase.open();
   try {
     storeGraph(db, graph);
     return db.serialize();

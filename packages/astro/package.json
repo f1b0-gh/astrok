@@ -31,6 +31,10 @@
     "./solid/client": {
       "types": "./dist/solid-client.d.ts",
       "import": "./dist/solid-client.js"
+    },
+    "./deployment": {
+      "types": "./dist/deployment.d.ts",
+      "import": "./dist/deployment.js"
     }
   },
   "scripts": {
@@ -40,7 +44,8 @@
   "dependencies": {
     "@astrokjs/okf": "0.1.0-beta.1",
     "magic-string": "1.4.5",
-    "zod": "4.6.7"
+    "zod": "4.6.7",
+    "parse5": "7.3.0"
   },
   "peerDependencies": {
     "@astrojs/starlight": "^0.43.1",

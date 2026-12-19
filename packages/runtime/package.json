@@ -16,6 +16,10 @@
     "./hypermedia": {
       "types": "./dist/hypermedia.d.ts",
       "import": "./dist/hypermedia.js"
+    },
+    "./mobile": {
+      "types": "./dist/mobile.d.ts",
+      "import": "./dist/mobile.js"
     }
   },
   "scripts": {

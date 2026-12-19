@@ -56,3 +56,41 @@ The graph entry point also exports `OKF_SPEC` and the Node filesystem helpers `a
 `assertOutside` and `physicalPath` used by the repository CLI. The SQLite entry point exports
 `migrate` and `SCHEMA_VERSION` for migration verification. Repository scripts and tests consume
 these emitted package exports.
+
+## Reviewed knowledge in applications
+
+Use the same policy for Astro and for direct calls to `loadSite`, `generateSite` and
+`compileKnowledge`. The callback receives a detached bundle with documents, metadata, assets and
+diagnostics. Throw a source-specific error or return false to stop before generation. The callback
+may be asynchronous. Skipped files are identified in warnings. Metadata remains open by default.
+
+```js
+import { compileKnowledge } from '@astrokjs/okf/site';
+import { createMarkdownProcessor } from '@astrojs/markdown-remark';
+const markdown = await createMarkdownProcessor();
+const policy = ({ documents, assets }) => {
+  for (const name of assets.keys()) throw Error('Unexpected asset ' + name);
+  if (!documents.some((d) => d.id === 'guide')) throw Error('Missing guide.md');
+};
+const guide = await compileKnowledge({
+  policy,
+  base: '/portal/',
+  strictLinks: true,
+  render: async (source) => (await markdown.render(source)).code,
+});
+const page = guide.get('guide');
+const full = await page.render();
+const aside = await page.render({ section: 'hosted-sample', heading: false, separateLinks: true });
+```
+
+Sections use top-level Markdown headings and include subordinate headings until the next peer.
+Missing sections reject with the path and ID. Use `excerpt: true` for the first paragraph. Render
+only trusted content. Opening links separately preserves existing relationship attributes and adds
+`noopener`. The caller decides which rendered fragments may enter the browser.
+
+Enable `search: true` to publish `okf/search.json`. Fetch it on first input and pass the decoded
+data and query to `searchIndex` from `@astrokjs/okf/browser`. It returns matching IDs. Keep normal
+links for readers without JavaScript. The same browser module exports `resolveArticle` for ordered
+version, locale and capability matching with caller-defined fallbacks, `exampleLink` and
+`exampleInputs` for explicit launches from a public catalog, and `evidenceFor` to retain claims,
+source IDs, versions, tool provenance and scope while flagging older or mismatched evidence.

@@ -36,7 +36,11 @@ export interface SiteDocument extends Document {
   url: string;
   sourceUrl: string;
 }
+/** Throw with a source-specific diagnostic to reject publication. */
+export type PublicationPolicy = (bundle: Bundle) => void | boolean | Promise<void | boolean>;
 export interface SiteOptions {
+  policy?: PublicationPolicy;
+  search?: boolean;
   root?: string;
   base?: string;
   /** Reject link diagnostics before publication; defaults to false in low-level helpers. */

@@ -2,8 +2,14 @@
 
 ## Unreleased
 
-- Update the workspace Solid runtime, renderer and compiler to 2.0.1, and raise the Solid peer
-  minimums to ^2.0.1 for the next package release.
+- Add `@astrokjs/syntax` for Rust source references and opt-in incremental Markdown editing. The
+  workspace editor loads the syntax worker only when a writer opens the outline.
+
+- Add the optional `@astrokjs/pwa` package. Generate a standalone manifest and scoped service worker
+  from reviewed deployment files. Verify cached assets before activating an update and keep
+  registration under application control.
+- Update the workspace Solid runtime, renderer and signals to 2.0.5 and the native compiler to
+  2.0.4. Keep the Vite plugin at 3.0.1 and the existing Solid peer minimums at ^2.0.1.
 
 ## 0.1.0-beta.1 — 2026-11-21
 

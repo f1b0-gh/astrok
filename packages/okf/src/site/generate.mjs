@@ -6,6 +6,10 @@ import { markdown, walk, textContent } from '../okf/markdown.mjs';
 import { pageUrl, resolveLink } from '../okf/links.mjs';
 import { assertOwnedDirectory, assertDisjointDirectories } from './ownership.ts';
 
+import { buildDocument, searchEntry } from './knowledge.ts';
+/** @typedef {import('../types.js').PublicationPolicy} PublicationPolicy */
+const structures = new WeakMap();
+
 export function normalizeBase(base = '/') {
   if (
     typeof base !== 'string' ||
@@ -46,22 +50,37 @@ async function syncFiles(directory, files) {
   for (const [file, data] of files) {
     const full = path.join(directory, file);
     const bytes = Buffer.from(data);
-    const old = await readFile(full).catch((error) => {
+    try {
+      if ((await readFile(full)).equals(bytes)) continue;
+    } catch (error) {
       if (error.code !== 'ENOENT') throw error;
-      return null;
-    });
-    if (old?.equals(bytes)) continue;
+    }
     await mkdir(path.dirname(full), { recursive: true });
     await writeFile(full, bytes);
   }
 }
 
 /** @param {import('../types.js').SiteOptions} [options] @returns {Promise<import('../types.js').LoadedSite>} */
-export async function loadSite({ root = 'knowledge', base = '/', strictLinks = false } = {}) {
+export async function loadSite({
+  root = 'knowledge',
+  base = '/',
+  strictLinks = false,
+  policy,
+  search = false,
+} = {}) {
   if (typeof strictLinks !== 'boolean') throw new Error('strictLinks must be a boolean');
   base = normalizeBase(base);
   const bundle = await readBundle(root);
   if (bundle.errors.length) throw new Error(bundle.errors.join('\n'));
+  if (typeof search !== 'boolean') throw new TypeError('search must be a boolean');
+  if (policy !== undefined) {
+    if (typeof policy !== 'function') throw new TypeError('policy must be a function');
+    // Callbacks validate a snapshot. Mutating it cannot rewrite the actual export.
+    const verdict = await policy(structuredClone(bundle));
+    if (verdict === false) throw new Error('Publication policy rejected the bundle');
+  }
+  if (search && bundle.assets.has('search.json'))
+    throw new Error('Export collision: knowledge/search.json');
   if (strictLinks) {
     // Link diagnostics are publication policy, not minimum OKF conformance.
     const errors = bundle.documents.flatMap((document) =>
@@ -121,12 +140,15 @@ export async function loadSite({ root = 'knowledge', base = '/', strictLinks = f
     // Explicit slugs preserve source paths instead of lowercasing filenames.
     pages.set(document.path, `---\n${stringify(frontmatter)}---\n\n${markdown.stringify(tree)}`);
     raw.set(document.path, document.source);
-    documents.push({
+    const entry = {
       ...document,
       body: markdown.stringify(tree),
       url: withBase(pageUrl(document.path), base),
       sourceUrl: frontmatter.okf.sourceUrl,
-    });
+      links: document.links.map((link) => ({ ...link, url: withBase(link.url, base) })),
+    };
+    structures.set(entry, tree);
+    documents.push(entry);
   }
   if (!byPath.has('index.md')) {
     const tree = {
@@ -178,6 +200,11 @@ export async function loadSite({ root = 'knowledge', base = '/', strictLinks = f
       }),
     ),
   };
+  if (search)
+    raw.set(
+      'search.json',
+      JSON.stringify(documents.map((doc) => searchEntry(doc, structures.get(doc)))) + '\n',
+    );
   raw.set('manifest.json', JSON.stringify(manifest, null, 2) + '\n');
   return { bundle, documents, manifest, pages, raw };
 }
@@ -190,10 +217,12 @@ export async function generateSite({
   base = '/',
   presentation = 'starlight',
   strictLinks = false,
+  policy,
+  search,
 } = {}) {
   if (presentation !== 'plain' && presentation !== 'starlight')
     throw new Error('Unknown presentation');
-  const site = await loadSite({ root, base, strictLinks });
+  const site = await loadSite({ root, base, strictLinks, policy, search });
   // Check every output before claiming or replacing either directory.
   const outputs =
     presentation === 'plain'
@@ -208,3 +237,15 @@ export async function generateSite({
 }
 
 export { assertOwnedDirectory, assertDisjointDirectories } from './ownership.ts';
+
+/** @param {import('./knowledge.js').KnowledgeOptions} options
+ * @returns {Promise<ReadonlyMap<string,import('./knowledge.js').KnowledgeDocument>>} */
+export async function compileKnowledge({ render, ...options }) {
+  if (typeof render !== 'function') throw new TypeError('Expected a Markdown renderer');
+  const site = await loadSite(options);
+  return new Map(
+    site.documents.map((doc) => [doc.id, buildDocument(doc, structures.get(doc), render)]),
+  );
+}
+/** @typedef {import('./knowledge.js').KnowledgeDocument} KnowledgeDocument */
+/** @typedef {import('./knowledge.js').KnowledgeOptions} KnowledgeOptions */

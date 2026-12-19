@@ -10,6 +10,7 @@ const mime = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript',
   '.css': 'text/css',
+  '.wasm': 'application/wasm',
   '.json': 'application/json',
   '.md': 'text/markdown; charset=utf-8',
   '.svg': 'image/svg+xml',
@@ -76,6 +77,11 @@ const server = createServer(async (request, response) => {
       return;
     }
     if ((await stat(file)).isDirectory()) file = path.join(file, 'index.html');
+    if (/^outline\.worker-[\w-]+\.js$/.test(path.basename(file)))
+      response.setHeader(
+        'Content-Security-Policy',
+        "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'",
+      );
     response.setHeader('Content-Type', mime[path.extname(file)] || 'application/octet-stream');
     response.end(await readFile(file));
   } catch {

@@ -129,12 +129,16 @@ Both examples include a `/docs/` deployment base; use your site's actual base in
 
 ## Packages
 
-| Package                          | Use it to                                      |
-| -------------------------------- | ---------------------------------------------- |
-| [@astrokjs/astro][astro-pkg]     | Astro integration and Solid 2 rendering        |
-| [@astrokjs/okf][okf-pkg]         | Markdown bundles, sources and optional indexes |
-| [@astrokjs/runtime][runtime-pkg] | Shared state, requests and streaming updates   |
-| [@astrokjs/theme][theme-pkg]     | Shared styles, design tokens and logos         |
+| Package                                         | Use it to                                                    |
+| ----------------------------------------------- | ------------------------------------------------------------ |
+| [@astrokjs/astro][astro-pkg]                    | Astro integration and Solid 2 rendering                      |
+| [@astrokjs/okf][okf-pkg]                        | Markdown bundles, sources and optional indexes               |
+| [@astrokjs/runtime][runtime-pkg]                | Shared state, requests and streaming updates                 |
+| [@astrokjs/theme][theme-pkg]                    | Shared styles, design tokens and logos                       |
+| [@astrokjs/worker](packages/worker/README.md)   | Optional background computation and search                   |
+| [@astrokjs/pwa](packages/pwa/README.md)         | Opt-in offline publication and service worker registration   |
+| [@astrokjs/syntax](packages/syntax/README.md)   | Reviewed Rust source links and incremental Markdown outlines |
+| [@astrokjs/testing](packages/testing/README.md) | Development checks and claim inventories                     |
 
 [astro-pkg]: packages/astro/README.md
 [okf-pkg]: packages/okf/README.md
@@ -157,5 +161,5 @@ application code, never user content.
 
 ## License
 
-[MIT](LICENSE-MIT) or [Apache-2.0](LICENSE-APACHE), at your option. `@astrokjs/runtime` is
-[MIT](packages/runtime/LICENSE) only.
+[MIT](LICENSE-MIT) or [Apache-2.0](LICENSE-APACHE), at your option. `@astrokjs/runtime`,
+`@astrokjs/worker` and `@astrokjs/testing` are [MIT](packages/runtime/LICENSE) only.

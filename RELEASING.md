@@ -8,20 +8,20 @@ The npm organization is `astrokjs`; public packages use the `@astrokjs` scope. T
 GitHub repository remain named Astrok. The root and example workspaces are private and must not be
 published.
 
-1. Prepare a release PR from current main. Select a version for the four public packages (`okf`,
-   `astro`, `runtime`, `theme`); update their manifests, internal `@astrokjs/*` dependency versions,
-   and root/example dependency pins together. Keep the root and examples private. Regenerate
-   `package-lock.json` with `npm install --package-lock-only --ignore-scripts` and update the
-   changelog.
+1. Prepare a release PR from current main. Select a version for the eight public packages (`okf`,
+   `astro`, `runtime`, `theme`, `worker`, `testing`, `pwa`, `syntax`); update their manifests,
+   internal `@astrokjs/*` dependency versions, and root/example dependency pins together. Keep the
+   root and examples private. Regenerate `package-lock.json` with
+   `npm install --package-lock-only --ignore-scripts` and update the changelog.
 2. From a clean checkout with Node 24, run `npm ci`, install Playwright Chromium
    (`npx playwright install chromium`), and run `npm run verify`. Require both GitHub verification
    jobs, including static Pages checks at a non-root base. The packed-consumer check installs
    tarballs in a fresh project and verifies declarations, builds and browser behavior. Record the
    commit and outcomes.
 3. Build and pack the reviewed commit. Inspect each archive's files, exports, licenses and
-   dependencies. In particular, retain the runtime's MIT license and source attribution; other
-   packages' code is dual-licensed. The theme's bundled fonts retain their separate SIL Open Font
-   License files in `dist/fonts`.
+   dependencies. In particular, retain the MIT licenses of runtime, worker and testing and the
+   runtime attribution; other packages' code is dual-licensed. The theme's bundled fonts retain
+   their separate SIL Open Font License files in `dist/fonts`.
 
    ```sh
    npm run build:packages
@@ -29,6 +29,10 @@ published.
    npm pack ./packages/okf --ignore-scripts --pack-destination artifacts/release
    npm pack ./packages/theme --ignore-scripts --pack-destination artifacts/release
    npm pack ./packages/runtime --ignore-scripts --pack-destination artifacts/release
+   npm pack ./packages/worker --ignore-scripts --pack-destination artifacts/release
+   npm pack ./packages/testing --ignore-scripts --pack-destination artifacts/release
+   npm pack ./packages/pwa --ignore-scripts --pack-destination artifacts/release
+   npm pack ./packages/syntax --ignore-scripts --pack-destination artifacts/release
    npm pack ./packages/astro --ignore-scripts --pack-destination artifacts/release
    ```
 
