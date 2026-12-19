@@ -1,26 +1,35 @@
 # Astrok
 
-**Write your docs once, in Markdown. Astrok publishes them as a website for people and as clean,
-linkable sources for AI agents.**
+**Build interactive Astro applications and documentation from the same Markdown.** Publish a guide,
+show a section next to a control and give readers the original source for each explanation.
 
 Built on [Astro](https://astro.build/), with optional [Solid 2](https://www.solidjs.com/)
 interactions. Packages use the `@astrokjs` scope.
 
 [**See the live demo →**](https://f1b0-gh.github.io/astrok/)
 
-**Published beta 0.1.0-beta.1.** Install the exact npm versions below to reproduce this release. See
-the [tagged source](https://github.com/f1b0-gh/astrok/tree/v0.1.0-beta.1) and
-[package integrity records](RELEASES.md).
+**Workspace version 0.1.0-beta.2.** See the [changes](CHANGELOG.md) and
+[published versions and checksums](RELEASES.md). The installation example uses the verified
+[0.1.0-beta.1 release](https://github.com/f1b0-gh/astrok/tree/v0.1.0-beta.1).
 
-## Why
+## Build an application with a verifiable guide
 
-Most documentation sites are built for browsers. An AI assistant pointed at them has to scrape
-rendered HTML, guess which page is authoritative and often cannot cite a stable source. Copying the
-docs into a separate "for AI" format means maintaining two versions that drift apart.
+The [workspace editor](examples/workspace/knowledge/guide.md) shows how a draft, preview, outline
+and searchable help can share one screen. Try opening the outline, inserting a heading and using the
+updated outline to select it.
 
-Use Astrok when you need stable IDs, exact sources and metadata, optional relationship queries, or
-Solid 2 interactions. For a prose-only site that just needs a list of links for assistants, plain
-Starlight with an `llms.txt` plugin may be enough.
+- Use [`compileKnowledge`](packages/okf/README.md#reviewed-knowledge-in-applications) to render a
+  guide and contextual help from one article. Choose the article by version, locale and available
+  features.
+- Run replaceable reads in [workers](packages/worker/README.md), queue writes in the
+  [runtime](packages/runtime/README.md) and choose which public content can be
+  [saved offline](packages/pwa/README.md).
+- [Verify an example](packages/testing/README.md#executable-documentation) against a real
+  application with lo-spec. Astrok checks the report and publishes a small receipt. A change to a
+  reviewed input invalidates the result. The application decides how to present the evidence.
+
+These features are in the beta.2 workspace. Use the [local packaging instructions](BUILDING.md) to
+try all eight packages together.
 
 ## What you get from one Markdown file
 
@@ -129,12 +138,16 @@ Both examples include a `/docs/` deployment base; use your site's actual base in
 
 ## Packages
 
-| Package                          | Use it to                                      |
-| -------------------------------- | ---------------------------------------------- |
-| [@astrokjs/astro][astro-pkg]     | Astro integration and Solid 2 rendering        |
-| [@astrokjs/okf][okf-pkg]         | Markdown bundles, sources and optional indexes |
-| [@astrokjs/runtime][runtime-pkg] | Shared state, requests and streaming updates   |
-| [@astrokjs/theme][theme-pkg]     | Shared styles, design tokens and logos         |
+| Package                                         | Use it to                                                     |
+| ----------------------------------------------- | ------------------------------------------------------------- |
+| [@astrokjs/astro][astro-pkg]                    | Astro integration and Solid 2 rendering                       |
+| [@astrokjs/okf][okf-pkg]                        | Markdown bundles, sources and optional indexes                |
+| [@astrokjs/runtime][runtime-pkg]                | Shared state, requests and streaming updates                  |
+| [@astrokjs/theme][theme-pkg]                    | Shared styles, design tokens and logos                        |
+| [@astrokjs/worker](packages/worker/README.md)   | Optional background computation and search                    |
+| [@astrokjs/pwa](packages/pwa/README.md)         | Opt-in offline publication and service worker registration    |
+| [@astrokjs/syntax](packages/syntax/README.md)   | Reviewed Rust source links and incremental Markdown outlines  |
+| [@astrokjs/testing](packages/testing/README.md) | Interaction tests, claim inventories and lo-spec web receipts |
 
 [astro-pkg]: packages/astro/README.md
 [okf-pkg]: packages/okf/README.md
@@ -157,5 +170,5 @@ application code, never user content.
 
 ## License
 
-[MIT](LICENSE-MIT) or [Apache-2.0](LICENSE-APACHE), at your option. `@astrokjs/runtime` is
-[MIT](packages/runtime/LICENSE) only.
+[MIT](LICENSE-MIT) or [Apache-2.0](LICENSE-APACHE), at your option. `@astrokjs/runtime`,
+`@astrokjs/worker` and `@astrokjs/testing` are [MIT](packages/runtime/LICENSE) only.

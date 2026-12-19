@@ -1,6 +1,6 @@
 {
   "name": "@astrokjs/okf",
-  "version": "0.1.0-beta.1",
+  "version": "0.1.0-beta.2",
   "type": "module",
   "description": "Canonical OKF parsing, static publication and optional knowledge graph",
   "files": [
@@ -27,6 +27,10 @@
     "./sqlite": {
       "types": "./dist/graph/sqlite.d.ts",
       "import": "./dist/graph/sqlite.js"
+    },
+    "./browser": {
+      "types": "./dist/browser.d.ts",
+      "import": "./dist/browser.js"
     }
   },
   "scripts": {
@@ -39,7 +43,8 @@
     "remark-parse": "11.0.0",
     "remark-stringify": "11.0.0",
     "unified": "11.0.5",
-    "yaml": "2.9.1"
+    "yaml": "2.9.1",
+    "parse5": "7.3.0"
   },
   "optionalDependencies": {
     "@sqlite.org/sqlite-wasm": "3.54.1-build1"
@@ -56,5 +61,8 @@
   },
   "publishConfig": {
     "access": "public"
+  },
+  "devDependencies": {
+    "@types/mdast": "4.0.4"
   }
 }

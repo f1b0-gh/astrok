@@ -41,7 +41,7 @@ try {
   await mkdir(path.dirname(receiptPath), { recursive: true });
   await mkdir(artifacts, { recursive: true });
   await run('npm', ['run', 'build:packages']);
-  const packages = ['okf', 'astro', 'runtime', 'theme'];
+  const packages = ['okf', 'astro', 'runtime', 'theme', 'worker', 'testing', 'pwa', 'syntax'];
   for (const name of packages) {
     await run('npm', [
       'pack',
@@ -87,7 +87,8 @@ try {
     const bytes = await readFile(path.join(artifacts, filename));
     await writeFile(path.join(consumer, 'vendor', filename), bytes);
     const specifier = `file:vendor/${filename}`;
-    manifest.dependencies[`@astrokjs/${name}`] = specifier;
+    (name === 'testing' ? manifest.devDependencies : manifest.dependencies)[`@astrokjs/${name}`] =
+      specifier;
     entries[`node_modules/@astrokjs/${name}`] = {
       version: packageManifest.version,
       resolved: specifier,
@@ -144,6 +145,32 @@ okfIntegration({strictLinks: false});
 // @ts-expect-error strictLinks accepts booleans only.
 okfIntegration({strictLinks: 'false'});
 import {loadSite, generateSite} from '@astrokjs/okf/site';
+import {compileKnowledge} from '@astrokjs/okf/site';
+import {resolveArticle,searchIndex, exampleInputs, evidenceFor} from '@astrokjs/okf/browser';
+import {loadDeployment} from '@astrokjs/astro/deployment';
+import {createCommandQueue} from '@astrokjs/runtime';
+import { createWorkerPool, type Task } from '@astrokjs/worker';
+import { bindIndexSearch } from '@astrokjs/worker/knowledge';
+import { inspectTables } from '@astrokjs/worker/spec';
+import { createLinkIndex } from '@astrokjs/worker/links';
+import { campaign } from '@astrokjs/testing/campaign';
+import { reviewWebExamples, type WebReview, type WebReceipt } from '@astrokjs/testing/examples';
+declare const reviewed: WebReview;
+reviewWebExamples(reviewed).accept({}) satisfies WebReceipt;
+import { singleEffect } from '@astrokjs/testing';
+import {pwaIntegration,writePwa} from '@astrokjs/pwa';
+import {locateRustFunction,type Resolution} from '@astrokjs/syntax';
+import {markdownDocument} from '@astrokjs/syntax/markdown';
+locateRustFunction([],{revision:'0'.repeat(40),symbol:'demo::hit'}) satisfies Promise<Resolution>;
+markdownDocument(new Uint8Array()) satisfies Promise<{dispose():void}>;
+import {saveOffline} from '@astrokjs/pwa/browser';
+const text=(x:unknown):x is string=>typeof x==='string';
+const workerTask:Task<string,string>={name:'preview',input:text,output:text};
+createWorkerPool(workerTask,{spawn:()=>new Worker('preview.js')}).request('draft',{revision:1}) satisfies Promise<string>;
+singleEffect(0,1,1);
+const articles=compileKnowledge({render:markdown=>markdown,policy:bundle=>bundle.assets.size===0});
+okfIntegration({policy:bundle=>Boolean(bundle.documents.length),search:true,deployment:true});
+const writes=createCommandQueue<string,{revision:number},string>({makeRequestId:()=>crypto.randomUUID(),encode:(input,id)=>JSON.stringify({input,id}),transport:async()=>({status:'accepted',value:'saved'})});
 const strictSite = loadSite({root: 'knowledge', strictLinks: true});
 const warningSite = generateSite({root: 'knowledge', strictLinks: false});
 // @ts-expect-error strictLinks accepts booleans only.
@@ -215,6 +242,45 @@ export type Contracts = [typeof document, typeof integration, typeof graph, Shar
     path.join(consumer, 'smoke.mjs'),
     `import assert from 'node:assert/strict'; import {parseSource, readMetadata} from '@astrokjs/okf'; const r=parseSource(${JSON.stringify('---\ntype: Future\ncustom: {nested: true}\n---\nBody')},'topic.md'); assert.equal(r.errors.length,0); assert.equal(r.document.metadata.custom.nested,true); assert.equal(parseSource('Notes','README.md').document,null); assert.equal(readMetadata({stale_after:'invalid'}).freshness,'malformed');\n`,
   );
+  await writeFile(
+    path.join(consumer, 'application.mjs'),
+    `
+import assert from 'node:assert/strict';
+import {compileKnowledge} from '@astrokjs/okf/site';
+import {searchIndex,resolveArticle,exampleInputs,evidenceFor} from '@astrokjs/okf/browser';
+import {loadDeployment} from '@astrokjs/astro/deployment';
+import {createCommandQueue} from '@astrokjs/runtime';
+import {approvedHits,preserved} from '@astrokjs/testing';
+import {reviewWebExamples} from '@astrokjs/testing/examples';
+assert.throws(()=>reviewWebExamples({cases:[]}),/case count/);
+import {pwaIntegration} from '@astrokjs/pwa';
+import {locateRustFunction} from '@astrokjs/syntax';
+const located=await locateRustFunction([{path:'src/lib.rs',module:'demo',source:'pub fn hit() {}'}],{revision:'a'.repeat(40),symbol:'demo::hit'});
+assert.equal(located.status,'located');
+assert.equal(located.location.startLine,1);
+import {saveOffline} from '@astrokjs/pwa/browser';
+assert.equal(typeof pwaIntegration, 'function');
+assert.equal(typeof saveOffline, 'function');
+const base=process.env.ASTROK_BASE;
+const {routes}=await loadDeployment('dist');
+const articles=await compileKnowledge({base,render:s=>s,policy:b=>b.documents.length>0});
+const guide=articles.get('guide');
+assert.match(await guide.render({section:'hosted-sample',heading:false}),/GitHub Pages/);
+assert.ok(routes.has(guide.url));
+approvedHits('http://fixture.invalid'+base,[guide.url],[guide.url]);
+const initial={draft:'copy',revision:0,writes:0};preserved(initial,{...initial});
+for(const item of routes.values())if(item.file.mime==='text/javascript') assert.doesNotMatch(item.body.toString(),/Violated property |@astrokjs[/]testing|fast-check|playwright-core|bombadil/);
+assert.ok(searchIndex(JSON.parse(routes.get(base+'okf/search.json').body),'hosted sample').includes('guide'));
+assert.equal(resolveArticle([],'guide',{version:0,capabilities:[],locale:'en'}),undefined);
+assert.equal(exampleInputs([],'#unknown'),undefined);
+assert.deepEqual(evidenceFor([],0),[]);
+const edits=createCommandQueue({makeRequestId:()=>crypto.randomUUID(),encode:(input,id)=>JSON.stringify({...input,id}),
+transport:async(doc,bytes)=>({status:'accepted',value:JSON.parse(new TextDecoder().decode(bytes)).text})});
+assert.equal((await edits.submit('guide',{revision:1,text:'edited'})).value,'edited');
+edits.dispose();
+`,
+  );
+  await run(process.execPath, ['application.mjs'], consumer);
   await run(process.execPath, ['smoke.mjs'], consumer);
   await run(process.execPath, [path.join(project, 'scripts/verify-astrok-links.mjs'), consumer]);
   // Reuse the maintained browser cases, but the server and files come only from
@@ -231,22 +297,15 @@ export type Contracts = [typeof document, typeof integration, typeof graph, Shar
   receipt.designAudits = [];
   for (const directory of await readdir(browserOutput, { withFileTypes: true })) {
     if (!directory.isDirectory()) continue;
-    const metric = await readFile(
-      path.join(browserOutput, directory.name, 'payload.json'),
-      'utf8',
-    ).catch((error) => {
-      if (error.code === 'ENOENT') return null;
-      throw error;
-    });
-    if (metric) receipt.browserMetrics.push(JSON.parse(metric));
-    const design = await readFile(
-      path.join(browserOutput, directory.name, 'design-audit.json'),
-      'utf8',
-    ).catch((error) => {
-      if (error.code === 'ENOENT') return null;
-      throw error;
-    });
-    if (design) receipt.designAudits.push(JSON.parse(design));
+    const folder = path.join(browserOutput, directory.name);
+    const files = await readdir(folder);
+    for (const [file, collection] of [
+      ['payload.json', receipt.browserMetrics],
+      ['design-audit.json', receipt.designAudits],
+    ]) {
+      if (files.includes(file))
+        collection.push(JSON.parse(await readFile(path.join(folder, file), 'utf8')));
+    }
   }
   if (receipt.designAudits.length !== 4)
     throw new Error('Expected both themes and viewports in design audit');

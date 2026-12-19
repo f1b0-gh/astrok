@@ -1,6 +1,6 @@
 {
   "name": "astrok",
-  "version": "0.1.0-beta.1",
+  "version": "0.1.0-beta.2",
   "private": true,
   "type": "module",
   "description": "Astro, Solid 2 and OKF framework with optional trusted hypermedia",
@@ -19,10 +19,10 @@
     "test:graph": "npm run build --workspace @astrokjs/okf && node --test tests/graph*.ts",
     "check:graph": "tsc -p tsconfig.graph.json",
     "index:sqlite": "npm run graph -- build --sqlite",
-    "build:packages": "npm run build --workspace @astrokjs/theme && npm run build --workspace @astrokjs/okf && npm run build --workspace @astrokjs/astro && npm run build --workspace @astrokjs/runtime",
+    "build:packages": "npm run build --workspace @astrokjs/theme && npm run build --workspace @astrokjs/okf && npm run build --workspace @astrokjs/astro && npm run build --workspace @astrokjs/runtime && npm run build --workspace @astrokjs/worker && npm run build --workspace @astrokjs/testing && npm run build --workspace @astrokjs/pwa && npm run build --workspace @astrokjs/syntax",
     "test:runtime": "npm run test --workspace @astrokjs/runtime",
     "verify:packages": "node scripts/verify-astrok-packages.mjs",
-    "verify:astrok": "npm run build:packages && npm run validate:okf && npm run test:runtime && node --test tests/packages.test.mjs && npm run check --workspace @astrokjs/example-workspace && npm run build --workspace @astrokjs/example-workspace && npm run test:browser && npm run verify:packages",
+    "verify:astrok": "npm run build:packages && npm run validate:okf && npm run test:runtime && npm run test:properties && node --test tests/packages.test.mjs && npm run check --workspace @astrokjs/example-workspace && npm run build --workspace @astrokjs/example-workspace && npm run test:browser && npm run verify:packages",
     "dev:docs": "npm run build:packages && astro dev",
     "build:docs": "npm run build:packages && astro build",
     "preview:docs": "astro preview",
@@ -31,23 +31,30 @@
     "report:design": "node scripts/collect-design-evidence.mjs",
     "format": "prettier --write . --ignore-path .gitignore --ignore-path .prettierignore",
     "format:check": "prettier --check . --ignore-path .gitignore --ignore-path .prettierignore",
-    "pretest": "npm run build:packages"
+    "pretest": "npm run build:packages",
+    "test:properties": "npm test --workspace @astrokjs/worker && npm test --workspace @astrokjs/testing",
+    "test:explore": "node scripts/explore-editor.mjs",
+    "bench:workers": "npm run build --workspace @astrokjs/worker && node scripts/measure-workers.mjs",
+    "bench:outline": "node scripts/measure-outline.mjs",
+    "test:editor:webkit": "playwright test --config playwright.editor.config.mjs"
   },
   "dependencies": {
     "@astrojs/starlight": "0.43.1",
-    "@astrokjs/astro": "0.1.0-beta.1",
-    "@astrokjs/okf": "0.1.0-beta.1",
-    "@astrokjs/theme": "0.1.0-beta.1",
+    "@astrokjs/astro": "0.1.0-beta.2",
+    "@astrokjs/okf": "0.1.0-beta.2",
+    "@astrokjs/theme": "0.1.0-beta.2",
     "astro": "7.4.13"
   },
   "engines": {
     "node": ">=24.0.0 <25"
   },
   "devDependencies": {
+    "@antithesishq/bombadil": "0.9.0",
     "@astrojs/check": "0.9.12",
     "@axe-core/playwright": "4.14.0",
     "@playwright/test": "1.65.1",
     "@types/node": "26.6.6",
+    "fast-check": "5.0.1",
     "prettier": "3.10.1",
     "prettier-plugin-astro": "1.1.2",
     "typescript": "6.0.3"

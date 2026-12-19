@@ -37,7 +37,11 @@ try {
   const deadline = Date.now() + 30000;
   while (true) {
     if (server.exitCode !== null) throw new Error(`Dev server exited ${server.exitCode}`);
-    const response = await fetch(origin, { signal: AbortSignal.timeout(1000) }).catch(() => null);
+    // Let Vite finish the first cold render within the existing readiness deadline.
+    // Aborting every second can restart that work before any request completes.
+    const response = await fetch(origin, {
+      signal: AbortSignal.timeout(Math.max(1, deadline - Date.now())),
+    }).catch(() => null);
     if (response) await response.arrayBuffer();
     if (response?.ok) break;
     if (Date.now() > deadline) throw new Error('Dev server readiness timeout');

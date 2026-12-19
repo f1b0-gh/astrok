@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'astro/config';
 import { solidIntegration } from '@astrokjs/astro/solid';
 import { okfIntegration } from '@astrokjs/astro';
@@ -10,9 +11,23 @@ export default defineConfig({
   publicDir: '.generated/public',
   integrations: [
     solidIntegration(),
-    okfIntegration({ presentation: 'plain', graph: true, sqlite: false }),
+    okfIntegration({
+      presentation: 'plain',
+      graph: true,
+      sqlite: false,
+      deployment: true,
+      search: true,
+    }),
   ],
   vite: {
-    resolve: { dedupe: ['solid-js', '@solidjs/web', '@solidjs/signals'] },
+    // The browser entry uses document.createElement, unavailable in a dedicated worker.
+    resolve: {
+      alias: {
+        'decode-named-character-reference': fileURLToPath(
+          import.meta.resolve('decode-named-character-reference'),
+        ),
+      },
+      dedupe: ['solid-js', '@solidjs/web', '@solidjs/signals'],
+    },
   },
 });

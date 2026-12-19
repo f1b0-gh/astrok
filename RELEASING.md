@@ -1,27 +1,26 @@
 # Releasing Astrok
 
-The first prerelease, `0.1.0-beta.1`, is available on npm under the `next` tag. A version in
-package.json alone does not mean it has been published. Release work remains a reviewed maintainer
-action; CI verifies PRs and deploys the demo, but does not publish npm packages.
+See [published package versions and integrity records](RELEASES.md). CI verifies pull requests and
+deploys the demo. Maintainers publish the reviewed npm archives separately.
 
 The npm organization is `astrokjs`; public packages use the `@astrokjs` scope. The project and
 GitHub repository remain named Astrok. The root and example workspaces are private and must not be
 published.
 
-1. Prepare a release PR from current main. Select a version for the four public packages (`okf`,
-   `astro`, `runtime`, `theme`); update their manifests, internal `@astrokjs/*` dependency versions,
-   and root/example dependency pins together. Keep the root and examples private. Regenerate
-   `package-lock.json` with `npm install --package-lock-only --ignore-scripts` and update the
-   changelog.
+1. Prepare a release PR from current main. Select a version for the eight public packages (`okf`,
+   `astro`, `runtime`, `theme`, `worker`, `testing`, `pwa`, `syntax`); update their manifests,
+   internal `@astrokjs/*` dependency versions, and root/example dependency pins together. Keep the
+   root and examples private. Regenerate `package-lock.json` with
+   `npm install --package-lock-only --ignore-scripts` and update the changelog.
 2. From a clean checkout with Node 24, run `npm ci`, install Playwright Chromium
    (`npx playwright install chromium`), and run `npm run verify`. Require both GitHub verification
    jobs, including static Pages checks at a non-root base. The packed-consumer check installs
    tarballs in a fresh project and verifies declarations, builds and browser behavior. Record the
    commit and outcomes.
 3. Build and pack the reviewed commit. Inspect each archive's files, exports, licenses and
-   dependencies. In particular, retain the runtime's MIT license and source attribution; other
-   packages' code is dual-licensed. The theme's bundled fonts retain their separate SIL Open Font
-   License files in `dist/fonts`.
+   dependencies. In particular, retain the MIT licenses of runtime, worker and testing and the
+   runtime attribution; other packages' code is dual-licensed. The theme's bundled fonts retain
+   their separate SIL Open Font License files in `dist/fonts`.
 
    ```sh
    npm run build:packages
@@ -29,6 +28,10 @@ published.
    npm pack ./packages/okf --ignore-scripts --pack-destination artifacts/release
    npm pack ./packages/theme --ignore-scripts --pack-destination artifacts/release
    npm pack ./packages/runtime --ignore-scripts --pack-destination artifacts/release
+   npm pack ./packages/worker --ignore-scripts --pack-destination artifacts/release
+   npm pack ./packages/testing --ignore-scripts --pack-destination artifacts/release
+   npm pack ./packages/pwa --ignore-scripts --pack-destination artifacts/release
+   npm pack ./packages/syntax --ignore-scripts --pack-destination artifacts/release
    npm pack ./packages/astro --ignore-scripts --pack-destination artifacts/release
    ```
 
@@ -37,12 +40,13 @@ published.
    archive with `npm publish --dry-run artifacts/release/<file>.tgz`. A maintainer must review the
    results and approve publication before proceeding.
 5. After approval and authenticated npm access with 2FA, publish the inspected archives with
-   `npm publish artifacts/release/<file>.tgz --access public --tag <tag>`. Publish `okf`, `theme`,
-   and `runtime` before `astro`, which depends on `okf`. Use `next` for prereleases and `latest` for
-   a stable release. On the first publication, npm also assigns `latest`, even with `--tag next`,
-   and rejects removal of that tag. Keep first-release beta status explicit in the documentation;
-   see [npm's first-publication behavior](https://github.com/npm/cli/issues/8490). Published
-   versions are immutable: if a partial release fails, inspect registry state and retry only failed
+   `npm publish artifacts/release/<file>.tgz --access public --tag <tag>`. Publish `okf` before
+   `worker` and `astro`, then publish `pwa` after `astro`. Include `runtime`, `theme`, `testing` and
+   `syntax` in the same release. Use `next` for prereleases and `latest` for a stable release. On
+   the first publication, npm also assigns `latest`, even with `--tag next`, and rejects removal of
+   that tag. Keep first-release beta status explicit in the documentation; see
+   [npm's first-publication behavior](https://github.com/npm/cli/issues/8490). Published versions
+   are immutable: if a partial release fails, inspect registry state and retry only failed
    submissions; do not overwrite or unpublish automatically. A successful publish can remain
    unavailable while npm scans it, typically for several minutes. Wait for the exact version and
    intended tag to appear in registry lookups before installing; a temporary 404 after an accepted

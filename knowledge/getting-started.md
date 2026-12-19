@@ -58,8 +58,8 @@ npm install astro@7.4.13 @astrojs/markdown-remark@7.3.9 \
 These exact versions reproduce the tested setup. The `next` tag tracks the current beta; Astrok
 accepts compatible Astro `^7.4.13` updates. The setup below uses plain Astro. For Starlight, install
 `@astrojs/starlight@0.43.1` and use the
-[Astro config](https://github.com/f1b0-gh/astrok/blob/main/astro.config.mjs) and
-[collection config](https://github.com/f1b0-gh/astrok/blob/main/src/content.config.ts) as
+[Astro config](https://github.com/f1b0-gh/astrok/blob/v0.1.0-beta.1/astro.config.mjs) and
+[collection config](https://github.com/f1b0-gh/astrok/blob/v0.1.0-beta.1/src/content.config.ts) as
 references.
 
 Create `knowledge/first-page.md`:
@@ -138,7 +138,29 @@ supply `/`. The earlier example also links to `index.md`, so create `knowledge/i
 `# Home` and a list item `- [First page](first-page.md)` before building.
 
 Astrok writes only to generated folders it owns and refuses to overwrite anything else. The
-[workspace example](https://github.com/f1b0-gh/astrok/tree/main/examples/workspace) adds a layout
-and links to the original Markdown.
+[workspace example](https://github.com/f1b0-gh/astrok/tree/v0.1.0-beta.1/examples/workspace) adds a
+layout and links to the original Markdown.
+
+## Add help to an interactive application
+
+The beta.2 workspace can use a single article for a guide and a help panel. The
+[knowledge compiler](https://github.com/f1b0-gh/astrok/tree/main/packages/okf) renders the full
+article with `await article.render()`. Pass a section ID to reuse the explanation beside a control,
+for example `await article.render({ section: 'saving', heading: false })`. Publish only material
+that every visitor may read. The original source is downloadable.
+
+### Check an example before showing a result
+
+Suppose the help panel says that retrying a save after a lost reply records one revision. Give the
+example a stable ID and record the expected revision in the article. Run a trusted lo-spec binding
+in a fresh browser session. Give the binding only the inputs. Read the actual revision from the
+application and let lo-spec compare it with the expectation.
+
+Use the [Testing package](https://github.com/f1b0-gh/astrok/tree/main/packages/testing) on the build
+machine. Its `@astrokjs/testing/examples` entry checks the native web report against the reviewed
+baseline, Markdown, binding and implementation inputs. Save the returned receipt and keep traces
+private. Recheck the receipt on every build. When a file changes or a case goes missing, withhold
+the result until the example passes again. A successful example covers only the tested inputs and
+target.
 
 Next, [write a page](writing-content.md) or [try an AI assistant](using-with-ai.md).

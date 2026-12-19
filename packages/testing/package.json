@@ -1,0 +1,49 @@
+{
+  "name": "@astrokjs/testing",
+  "version": "0.1.0-beta.2",
+  "type": "module",
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "campaign.mjs",
+    "campaign.d.mts",
+    "examples.mjs",
+    "examples.d.mts"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./examples": {
+      "types": "./examples.d.mts",
+      "import": "./examples.mjs"
+    },
+    "./campaign": {
+      "types": "./campaign.d.mts",
+      "import": "./campaign.mjs"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "node --conditions=browser --test tests/*.test.mjs"
+  },
+  "engines": {
+    "node": ">=24 <25"
+  },
+  "license": "MIT",
+  "description": "Interaction properties and reviewed claim inventory for application tests",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/f1b0-gh/astrok.git",
+    "directory": "packages/testing"
+  },
+  "homepage": "https://github.com/f1b0-gh/astrok/tree/main/packages/testing#readme",
+  "bugs": {
+    "url": "https://github.com/f1b0-gh/astrok/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

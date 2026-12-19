@@ -5,5 +5,5 @@
     "noUncheckedIndexedAccess": true,
     "exactOptionalPropertyTypes": true
   },
-  "include": ["src/types.ts", "src/site/ownership.ts"]
+  "include": ["src/types.ts", "src/site/ownership.ts", "src/site/knowledge.ts", "src/browser.ts"]
 }

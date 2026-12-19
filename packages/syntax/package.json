@@ -1,0 +1,45 @@
+{
+  "name": "@astrokjs/syntax",
+  "version": "0.1.0-beta.2",
+  "type": "module",
+  "description": "Tree-sitter source ranges for reviewed Rust references and incremental Markdown editing",
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE*"
+  ],
+  "engines": {
+    "node": ">=24 <25"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./markdown": {
+      "types": "./dist/markdown.d.ts",
+      "import": "./dist/markdown.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "check": "tsc -p tsconfig.json --noEmit"
+  },
+  "license": "MIT OR Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/f1b0-gh/astrok.git",
+    "directory": "packages/syntax"
+  },
+  "homepage": "https://github.com/f1b0-gh/astrok/tree/main/packages/syntax#readme",
+  "bugs": {
+    "url": "https://github.com/f1b0-gh/astrok/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "dependencies": {
+    "@lumis-sh/wasm-rust": "0.26.7",
+    "web-tree-sitter": "0.27.3"
+  }
+}
