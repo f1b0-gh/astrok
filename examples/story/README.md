@@ -56,9 +56,26 @@ x-astrok-story:
   allows producer extensions. Its
   [deferred features](https://github.com/open-knowledge-format/open-knowledge-format/blob/main/SPEC.md#122-considered-and-deferred)
   include typed concept relationships. Astrok interprets these claim links only in the story reader.
-- Only concept frontmatter opts in. A regular OKF reader can ignore the extension. The story
-  compiler rejects unsupported versions and malformed annotations. Anyone receiving the raw Markdown
-  can read every field. Include only content approved for that audience.
+
+### OKF compatibility
+
+The
+[OKF consumer rules](https://github.com/open-knowledge-format/open-knowledge-format/blob/main/SPEC.md#112-consumer-rules)
+apply before story compilation. No special concept type or bundle declaration is needed. The
+extension applies to concepts only. A plain reader can ignore it. Null, an empty string or an empty
+list in place of the annotation means there is no story contribution.
+
+The story compiler reads the integer `version` and the `claims` list. Write list fields in this
+profile as YAML sequences. Omit `from` on links and `sourceId` on claims. Both are derived.
+Unrecognized keys at any depth stay in the original Markdown and are excluded from the edition.
+Anyone receiving the Markdown can read every field. Include only content approved for that audience.
+
+A malformed annotation, an unsupported story version or a missing section stops story compilation.
+The OKF document remains readable. A claim link is a reference within the edition. It carries no OKF
+trust tier, attestation or access rights. The [compatibility tests](tests/compile.test.mjs) exercise
+both readers and the strict JSON exchange.
+
+### Application exports
 
 An application can instead supply a complete `knowledge/` tree and one sibling `public.json` for
 each cut. The [ferry](fixtures/ferry/r1/public.json) and

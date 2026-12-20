@@ -1,7 +1,7 @@
 ---
 type: Scene
 title: Public accounts
-custom: { keep: true }
+x-example-review: { keep: true }
 x-astrok-story:
   version: 1
   claims:

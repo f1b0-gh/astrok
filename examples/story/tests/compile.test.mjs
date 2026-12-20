@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { loadSite } from '@astrokjs/okf/site';
-import { parseSource } from '@astrokjs/okf';
+import { parseSource, readMetadata } from '@astrokjs/okf';
 import { compileEdition, resolveSources } from '@astrokjs/semantic/node';
 import { parseEdition } from '@astrokjs/semantic';
 
@@ -20,7 +20,7 @@ test('author_ids_survive_heading_changes', async () => {
   const original = structuredClone(doc.metadata);
   const edition = compileEdition(site, context);
   assert.deepEqual(doc.metadata, original);
-  assert.equal(doc.metadata.custom.keep, true);
+  assert.equal(doc.metadata['x-example-review'].keep, true);
   assert.deepEqual(
     edition.claims.map((c) => c.id),
     ['desertion', 'baker'],
@@ -72,6 +72,78 @@ test('only the story compiler interprets concept annotations', async () => {
   assert.equal(doc.metadata['x-astrok-story'].version, 2);
   delete doc.metadata['x-astrok-story'];
   assert.deepEqual(compileEdition(site, context).claims, []);
+});
+
+test('foreign keys at every depth stay in OKF and never enter an edition', async () => {
+  const site = await loadSite({ root });
+  const doc = site.bundle.documents.find((d) => d.id === 'crossing');
+  const story = doc.metadata['x-astrok-story'];
+  const claim = story.claims[1];
+  const explanation = { id: 'mist', text: 'Low visibility', support: [], challenge: [] };
+  const observation = {
+    id: 'log',
+    label: 'Log',
+    ifObserved: 'A weather record reports fog',
+    wouldSupport: ['mist'],
+    wouldChallenge: [],
+  };
+  const gap = {
+    id: 'weather',
+    question: 'Was it foggy?',
+    state: 'open',
+    explanations: [explanation],
+    observations: [observation],
+  };
+  claim.gaps = [gap];
+  const expected = compileEdition(site, context);
+  for (const item of [doc.metadata, story, claim, claim.links[0], gap, explanation, observation]) {
+    item['x-other-tool'] = { label: 'unrelated' };
+    item.future = [1, 2];
+  }
+  const original = structuredClone(doc.metadata);
+  assert.deepEqual(compileEdition(site, context), expected);
+  assert.deepEqual(doc.metadata, original);
+  assert.throws(() => parseEdition({ ...expected, future: true }), /Invalid edition/);
+});
+
+test('OKF provenance, trust and freshness stay separate from story evidence', async () => {
+  const site = await loadSite({ root });
+  const doc = site.bundle.documents.find((d) => d.id === 'crossing');
+  const expected = compileEdition(site, context);
+  const source = doc.source.replace(
+    'type: Scene',
+    `type: Witness ledger
+sources: { resource: 'https://example.org/report', x-example-label: disputed }
+generated: { by: 'example/1', at: '2026-03-02' }
+verified: { by: 'human:editor', at: '2026-03-01', x-example-note: stale }
+stale_after: unknown
+x-example-extra: { nested: true }`,
+  );
+  Object.assign(doc, parseSource(source, doc.path).document);
+  site.raw.set(doc.path, source);
+  const before = structuredClone(doc.metadata);
+  const metadata = readMetadata(doc.metadata);
+  assert.equal(metadata.trustTier, 'unverified');
+  assert.equal(metadata.freshness, 'malformed');
+  assert.equal(metadata.sources[0]['x-example-label'], 'disputed');
+  assert.equal(metadata.verified[0]['x-example-note'], 'stale');
+  assert.deepEqual(compileEdition(site, context), expected);
+  assert.deepEqual(doc.metadata, before);
+  assert.equal(site.raw.get(doc.path), source);
+});
+
+test('empty optional annotations act like absent keys', async () => {
+  const site = await loadSite({ root });
+  const doc = site.bundle.documents.find((d) => d.id === 'crossing');
+  const story = doc.metadata['x-astrok-story'];
+  const expected = compileEdition(site, context);
+  for (const empty of [null, '', []]) {
+    doc.metadata['x-astrok-story'] = empty;
+    assert.deepEqual(compileEdition(site, context).claims, []);
+    doc.metadata['x-astrok-story'] = story;
+    Object.assign(story.claims[0], { support: empty, links: empty, gaps: empty, replaces: empty });
+    assert.deepEqual(compileEdition(site, context), expected);
+  }
 });
 
 test('authors cannot attach an outgoing link to another claim by overriding its origin', async () => {
