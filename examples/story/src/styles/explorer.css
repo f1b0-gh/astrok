@@ -1,0 +1,55 @@
+.explorer {
+  border-top: 1px solid var(--rule);
+  margin-top: 2rem;
+}
+.explorer .filters,
+.connection {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+.explorer label {
+  display: grid;
+  gap: 0.35rem;
+  max-width: 100%;
+  font-size: 0.87rem;
+}
+.explorer select,
+.explorer button {
+  min-width: 0;
+  max-width: 100%;
+  border: 1px solid var(--link);
+  background: var(--paper);
+  padding: 0.6rem;
+  font: inherit;
+  color: var(--ink);
+  border-radius: 0.3rem;
+}
+.explorer button {
+  cursor: pointer;
+  background: var(--link);
+  color: white;
+  margin-top: 1rem;
+  padding: 0.65rem 1.15rem;
+}
+.connection {
+  border-top: 1px solid var(--rule);
+  padding: 1rem 0;
+}
+.connection > span {
+  text-align: center;
+  font-size: 0.95rem;
+  flex: 1;
+}
+.connection small {
+  display: block;
+  color: var(--quiet);
+}
+.connection > a:first-child,
+.connection > a:nth-child(3) {
+  display: inline-block;
+  background: var(--wash);
+  padding: 0.4rem 0.8rem;
+  border-radius: 0.3rem;
+}

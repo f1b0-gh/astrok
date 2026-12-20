@@ -89,3 +89,31 @@ jobs:
       - name: Deploy website
         id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+
+  story:
+    name: Semantic story reader
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      RUSTUP_TOOLCHAIN: 1.99.1
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium webkit
+      - run:
+          rustup toolchain install 1.99.1 --profile minimal --component rustfmt,clippy --target
+          wasm32-unknown-unknown
+      - name: Install the matching binding generator
+        run: |
+          package=wasm-bindgen-0.2.130-x86_64-unknown-linux-musl
+          curl --fail --location --retry 3 -o "$RUNNER_TEMP/tool.tar.gz" "https://github.com/wasm-bindgen/wasm-bindgen/releases/download/0.2.130/$package.tar.gz"
+          echo "9687f3bb551b9f66f37ed32a40d7913a00f7962db653054e56857bc306c3227f  $RUNNER_TEMP/tool.tar.gz" | sha256sum --check
+          tar -xzf "$RUNNER_TEMP/tool.tar.gz" -C "$RUNNER_TEMP" "$package/wasm-bindgen"
+          echo "$RUNNER_TEMP/$package" >> "$GITHUB_PATH"
+      - run: npm run verify:story

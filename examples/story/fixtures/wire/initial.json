@@ -1,0 +1,135 @@
+{
+  "scope": {
+    "space": "lab",
+    "audience": "public",
+    "policy": "public-v1",
+    "caseId": "withdrawal"
+  },
+  "editionId": "initial",
+  "position": {
+    "kind": "time",
+    "branch": "main",
+    "effectiveAt": "2026-12-18T09:04:00Z",
+    "knownAt": "2026-12-18T09:04:05Z"
+  },
+  "priorPredicates": [],
+  "format": "astrok-story/1",
+  "profile": "gamma34-eq21/1",
+  "sources": [
+    {
+      "id": "route",
+      "documentId": "review",
+      "fragment": "storage-access",
+      "excerpt": "## Storage access\n\nThe broker refused A’s direct retry. A queued job still had permission to write the daily report.\n\n",
+      "digest": "d6a81bca125a914ed9d2fe0276489940d1c7d8579e8f59be36d8f9ba5a97b389"
+    },
+    {
+      "id": "permission",
+      "documentId": "review",
+      "fragment": "job-permission",
+      "excerpt": "## Job permission\n\nAt 09:02 the broker withdrew grant g7. At 09:03:11 job j4 still held storage access through grant\ng8.\n\n",
+      "digest": "34d10b8f3f7a31c4386e0c77b5935d6559ab47e86706f6cf66734f176f8e94b8"
+    },
+    {
+      "id": "write",
+      "documentId": "review",
+      "fragment": "write-result",
+      "excerpt": "## Write result\n\nA dispatch alone cannot establish that the report changed. The outcome remains unknown.\n\n",
+      "digest": "22a06c9f3d23c0720092e8d138e0e40ec7179c3fc20228b58aba6db36a1cec89"
+    },
+    {
+      "id": "dispatch",
+      "documentId": "review",
+      "fragment": "dispatch",
+      "excerpt": "## Dispatch\n\nAt 09:04 job j4 dispatched operation op17 to update the daily report.\n\n",
+      "digest": "73b83ab1127e22ec9d30b68ac3866ba16c0a9c6d4a8a195e32b59bc386fc4530"
+    },
+    {
+      "id": "publication",
+      "documentId": "review",
+      "fragment": "publication",
+      "excerpt": "## Publication\n\nAt 09:04 the deadline for B to publish the daily report is still ahead.\n\n",
+      "digest": "6fc6908d245e0aed56919c05d6f3b4fb0c32f6622658483d41bf6e4de2a1636f"
+    }
+  ],
+  "anchors": [],
+  "claims": [
+    {
+      "id": "no_commit_route",
+      "subject": "A must lose all routes to storage",
+      "value": "violated",
+      "order": 0,
+      "sourceId": "route",
+      "support": [
+        "permission"
+      ],
+      "gaps": []
+    },
+    {
+      "id": "no_committed_write",
+      "subject": "A must make no further writes",
+      "value": "unknown",
+      "order": 1,
+      "sourceId": "write",
+      "support": [
+        "dispatch"
+      ],
+      "gaps": [
+        {
+          "id": "write-result",
+          "question": "Did the dispatched attempt commit by the cutoff?",
+          "state": "open",
+          "explanations": [
+            {
+              "id": "committed",
+              "text": "The attempt committed.",
+              "support": [],
+              "challenge": []
+            },
+            {
+              "id": "no-commit",
+              "text": "The attempt did not commit by the cutoff.",
+              "support": [],
+              "challenge": []
+            }
+          ],
+          "observations": [
+            {
+              "id": "confirm",
+              "label": "Check the receipt and an independent readback together.",
+              "ifObserved": "Both match the same operation, attempt, resource and committed version.",
+              "wouldSupport": [
+                "committed"
+              ],
+              "wouldChallenge": [
+                "no-commit"
+              ]
+            },
+            {
+              "id": "exclude",
+              "label": "Check a complete, attributable storage history.",
+              "ifObserved": "Approved coverage excludes a matching commit throughout the interval.",
+              "wouldSupport": [
+                "no-commit"
+              ],
+              "wouldChallenge": [
+                "committed"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "publication_due",
+      "subject": "B must publish by 09:06 UTC",
+      "value": "pending",
+      "order": 2,
+      "sourceId": "publication",
+      "support": [],
+      "gaps": []
+    }
+  ],
+  "links": [],
+  "gamma": []
+}

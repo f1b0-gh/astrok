@@ -141,3 +141,42 @@ The Node-only `@astrokjs/testing/examples` entry checks native lo-spec reports a
 web bundle. Each application supplies its accepted cases and exact input bytes. Only the case
 identifiers, source lines and fingerprints are retained for rendering. The native CLI owns baseline
 acceptance and execution. This path does not produce formal proofs.
+
+## Semantic reader
+
+The [story example](examples/story/README.md) consumes a single approved account or an explicitly
+approved pair. The ferry example supplies the order, wording and directed links. The synthetic
+withdrawal review supplies two clocks, findings and evidence gaps. Applications decide who can read
+a view, what a finding means and whether an observation settles a question. A shared scope string
+alone grants no access.
+
+The experimental `@astrokjs/semantic` package defines `astrok-story/1`. Its root validates the
+exchange and exposes a reader with an injected engine. Zod 4.6.7 matches the existing workspace pin
+and supplies strict decoders and inferred types for the exchange. Its cost is confined to consumers
+of the pilot. Use `decodeEdition` on unparsed JSON to reject repeated keys and check the original
+size. Use `parseEdition` for materialized values. The Node entry compiles `astrok_story.version: 1`
+from approved Markdown through public OKF exports. Each source refers to one heading and hashes the
+exact section, including child headings and original line endings.
+
+The private Rust crate in [crates/astrok-semantic](crates/astrok-semantic/Cargo.toml) shares one
+validator, comparison engine and bounded traversal between a native stdin command and optional
+browser WebAssembly. Serde and serde_json decode strict records and preserve raw edition slices for
+size checks. The ryu-js formatter keeps numeric JSON lengths consistent with JavaScript at the
+edition byte limit. The browser feature adds wasm-bindgen for the byte exchange. The example loads
+that binding in a dedicated worker only after the reader selects Explore. The Node adapter supplies
+an explicit executable path. The static publication needs neither engine on the reader's machine.
+
+The story profile `gamma34-eq21/1` applies only to selected semantic edges. Near requires equal
+kinds. Succession runs between events. Containment allows event to event, event to thing and thing
+to thing. Expression allows any kind to concept, plus event to event. An inverse query keeps the
+original evidence and edge ID. Structural links and application predicates stay separate. The
+existing OKF compiler, JSON graph and SQLite graph keep their contracts.
+
+The optional Node SQLite entry uses the existing OKF WASM database for a disposable question index.
+It adds no database to the portable model. A direct scan remains the default. Keep the approved
+files for replay and rebuild derived indexes after any identity or content change.
+
+The npm beta ships JavaScript and type declarations. Build the matching Rust engine from the source
+tag if needed. The crate and demo remain unpublished. Both scenarios use synthetic inputs.
+Independent host qualification is pending. The default sites and core package checks do not invoke
+Cargo.

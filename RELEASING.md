@@ -7,7 +7,7 @@ The npm organization is `astrokjs`; public packages use the `@astrokjs` scope. T
 GitHub repository remain named Astrok. The root and example workspaces are private and must not be
 published.
 
-1. Prepare a release PR from current main. Select a version for the eight public packages (`okf`,
+1. Prepare a release PR from current main. Select a version for the eight core packages (`okf`,
    `astro`, `runtime`, `theme`, `worker`, `testing`, `pwa`, `syntax`); update their manifests,
    internal `@astrokjs/*` dependency versions, and root/example dependency pins together. Keep the
    root and examples private. Regenerate `package-lock.json` with
@@ -62,3 +62,20 @@ breaking migration and the removal of `compileAttribute` in release notes. It wo
 `unsafe-eval` and still requires trusted HTML. Whole-state updates validate complete candidates;
 opt-in field updates validate only the selected branch and provide no cross-field invariants.
 Include changes to these contracts in release notes. Keep build output and tarballs out of Git.
+
+## Semantic beta
+
+Release `@astrokjs/semantic` independently from the eight core packages. Keep its OKF pin on an
+available registry version. Update its manifest, example dependency and lockfile, then run
+`npm run verify:story` with the tools from [BUILDING.md](BUILDING.md). Use the same review,
+authentication and integrity checks as the core packages.
+
+```sh
+npm run build --workspace @astrokjs/semantic
+mkdir -p artifacts/release
+npm pack ./packages/semantic --ignore-scripts --pack-destination artifacts/release
+```
+
+Inspect the exact archive and test it with the published OKF dependency. Publish the beta under
+`next` and verify the registry installation. Use a `semantic-v<version>` source tag. The example
+workspace remains private. The Rust engine is built from source and is outside the npm archive.

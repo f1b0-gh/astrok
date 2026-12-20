@@ -36,7 +36,13 @@
     "test:explore": "node scripts/explore-editor.mjs",
     "bench:workers": "npm run build --workspace @astrokjs/worker && node scripts/measure-workers.mjs",
     "bench:outline": "node scripts/measure-outline.mjs",
-    "test:editor:webkit": "playwright test --config playwright.editor.config.mjs"
+    "test:editor:webkit": "playwright test --config playwright.editor.config.mjs",
+    "test:story": "node scripts/test-story.mjs",
+    "build:story": "node scripts/publish-story-example.mjs",
+    "build:story:wasm": "node scripts/build-story-wasm.mjs",
+    "test:story:browser": "node scripts/test-story.mjs --browser",
+    "verify:story": "node scripts/verify-story.mjs",
+    "bench:story": "node scripts/measure-story.mjs"
   },
   "dependencies": {
     "@astrojs/starlight": "0.43.3",

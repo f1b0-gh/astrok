@@ -1,0 +1,18 @@
+---
+import type { View } from '../build/stage';
+import { citation } from './labels';
+interface Props {
+  view: View;
+  sourceId: string;
+}
+const { view, sourceId } = Astro.props;
+const source = citation(view, sourceId);
+---
+
+<details class="evidence">
+  <summary>{source.heading}</summary>
+  <blockquote>{source.body}</blockquote>
+  <p class="references">
+    <a href={source.url}>Read section</a> <a href={source.raw}>Raw Markdown</a>
+  </p>
+</details>

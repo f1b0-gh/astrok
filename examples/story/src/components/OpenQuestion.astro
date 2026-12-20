@@ -1,0 +1,60 @@
+---
+import type { Gap } from '@astrokjs/semantic';
+import type { View } from '../build/stage';
+import Evidence from './Evidence.astro';
+interface Props {
+  view: View;
+  gap: Gap;
+}
+const { gap, view } = Astro.props;
+const explanations = (ids: string[]) =>
+  ids.map((id) => gap.explanations.find((item) => item.id === id)?.text).join(' ');
+---
+
+<section class="question" id={'gap-' + gap.id}>
+  <p class="eyebrow">Question · {gap.state}</p>
+  <h4>{gap.question}</h4>
+  <ul class="accounts">
+    {gap.explanations.map((item) => (
+      <li>
+        <strong>{item.text}</strong>
+        <div class="support">
+          <span>For</span>
+          {item.support.length ? (
+            item.support.map((id) => <Evidence view={view} sourceId={id} />)
+          ) : (
+            <small>No citation shown</small>
+          )}
+          <span>Against</span>
+          {item.challenge.length ? (
+            item.challenge.map((id) => <Evidence view={view} sourceId={id} />)
+          ) : (
+            <small>No citation shown</small>
+          )}
+        </div>
+      </li>
+    ))}
+  </ul>
+  {gap.observations.length > 0 && (
+    <>
+      <h4>What would distinguish them?</h4>
+      <p>These are proposed observations.</p>
+      {gap.observations.map((observation) => (
+        <details class="observation">
+          <summary>{observation.label}</summary>
+          <p>{observation.ifObserved}</p>
+          {observation.wouldSupport.length > 0 && (
+            <p>
+              <strong>Would support</strong> · {explanations(observation.wouldSupport)}
+            </p>
+          )}
+          {observation.wouldChallenge.length > 0 && (
+            <p>
+              <strong>Would challenge</strong> · {explanations(observation.wouldChallenge)}
+            </p>
+          )}
+        </details>
+      ))}
+    </>
+  )}
+</section>

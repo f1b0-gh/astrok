@@ -1,0 +1,12 @@
+---
+import type { TimelineProps as Props } from './Timeline';
+const { cuts, current } = Astro.props;
+---
+
+<nav id="timeline" tabindex="-1" aria-label="Edition timeline">
+  {cuts.map((cut) => (
+    <a href={cut.url + '#timeline'} aria-current={cut.url === current ? 'page' : undefined}>
+      {cut.label}
+    </a>
+  ))}
+</nav>

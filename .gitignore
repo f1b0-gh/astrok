@@ -39,3 +39,6 @@ coverage/
 
 # Static Pages browser checks.
 test-results-pages/
+
+# The story build pipeline contains maintained TypeScript.
+!examples/story/src/build/

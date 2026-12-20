@@ -1,0 +1,56 @@
+{
+  "format": "astrok-host-review/1",
+  "scene": {
+    "scenario": "ferry",
+    "producedBy": null,
+    "synthetic": null,
+    "sourceRevision": null,
+    "adapterRevision": null,
+    "outputs": {
+      "r1": {
+        "editionId": "r1",
+        "digest": null
+      },
+      "r3": {
+        "editionId": "r3",
+        "digest": null
+      },
+      "r6": {
+        "editionId": "r6",
+        "digest": null
+      },
+      "alternate": {
+        "editionId": "alternate",
+        "digest": null
+      },
+      "rewind": {
+        "editionId": "r1",
+        "digest": null
+      }
+    }
+  },
+  "audit": {
+    "scenario": "withdrawal",
+    "producedBy": null,
+    "synthetic": null,
+    "sourceRevision": null,
+    "adapterRevision": null,
+    "outputs": {
+      "initial": {
+        "editionId": "initial",
+        "digest": null
+      },
+      "confirmed": {
+        "editionId": "confirmed",
+        "digest": null
+      },
+      "deadline": {
+        "editionId": "deadline",
+        "digest": null
+      }
+    },
+    "audienceReview": null,
+    "releaseReview": null,
+    "coverageGapId": null
+  }
+}

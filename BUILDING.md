@@ -93,3 +93,37 @@ fails exploration. Replays and shrinking cannot produce passing evidence.
 For the editor interruption cases in WebKit, install the matching browser with
 `npx playwright install webkit`, run `npm run build` and then `npm run test:editor:webkit`. The
 phone and tablet profiles exercise the same draft, preview, search, help and retry checks.
+
+## Semantic story reader
+
+Use Node 26 and `npm ci` at the repository root. Start with the ferry example. For local builds of
+the native reader, install Rust 1.99.1 and select it for the shell.
+
+```sh
+rustup toolchain install 1.99.1 --profile minimal --component rustfmt,clippy
+export RUSTUP_TOOLCHAIN=1.99.1
+npm run test:story -- scene native
+npm run build:story -- --case ferry --compare r1 r3
+```
+
+Serve only `examples/story/build/` as the site root. The sibling staging and approval directories
+contain private build inputs. The default HTML works without scripts. Pass `--enhance` for the
+keyboard timeline. A build at a subpath needs the matching `--base /lab/`. The
+[example guide](examples/story/README.md) lists the available cuts, recovery steps and approval
+rules.
+
+The optional `--explore` build and full story checks need the browser target and a matching
+wasm-bindgen CLI. The CI job provisions its own pinned tools. For a local installation use these
+commands.
+
+```sh
+rustup target add wasm32-unknown-unknown
+cargo install --locked wasm-bindgen-cli --version 0.2.130
+npx playwright install --with-deps chromium webkit
+npm run verify:story
+npm run bench:story
+```
+
+Use `CHROME_PATH` or `WEBKIT_PATH` to select an installed browser executable. The separate
+`npm run test:story -- host-contract` reports pending independent application exports. The ordinary
+`npm run verify` and eight core package archives remain independent of Rust.

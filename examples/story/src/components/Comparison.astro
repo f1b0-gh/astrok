@@ -1,0 +1,106 @@
+---
+import type { Claim, Delta } from '@astrokjs/semantic';
+import type { View } from '../build/stage';
+import { citation, positionLabel, sharedUtcDay } from './labels';
+interface Props {
+  before: View;
+  after: View;
+  delta: Delta;
+}
+const { before, after, delta } = Astro.props;
+const ids = Array.from(
+  new Set([...before.edition.claims, ...after.edition.claims].map((c) => c.id)),
+);
+const words = (value: string) => value.replace(/([a-z])([A-Z])/g, '$1 $2').toLowerCase();
+const fieldNames = new Map([
+  ['gapSupport', 'supporting evidence'],
+  ['gapChallenge', 'conflicting evidence'],
+  ['gapState', 'question status'],
+  ['gapQuestion', 'question'],
+  ['observations', 'proposed observations'],
+]);
+function references(view: View, claim: Claim) {
+  const sources = new Set(claim.support);
+  for (const gap of claim.gaps) {
+    for (const item of gap.explanations) {
+      for (const id of [...item.support, ...item.challenge]) sources.add(id);
+    }
+  }
+  return Array.from(sources, (id) => citation(view, id));
+}
+const changes = (id: string) =>
+  delta.added.includes(id)
+    ? 'Added'
+    : delta.removed.includes(id)
+      ? 'Absent from this view'
+      : delta.changed
+          .find((item) => item.id === id)
+          ?.fields.map((field) => fieldNames.get(field) ?? words(field))
+          .join(', ');
+const sides = [before, after];
+const day = sharedUtcDay(sides.map((v) => v.edition.position));
+---
+
+<section class="comparison">
+  <p class="eyebrow">Comparison · {delta.axes.map(words).join(' · ')}</p>
+  <h2>What changed?</h2>
+  <table>
+    <caption>Follow a finding to its evidence in each edition.</caption>
+    <thead>
+      <tr>
+        <th scope="col">Finding</th>
+        {sides.map((view, index) => (
+          <th scope="col">
+            <a href={view.url}>{index === 0 ? 'Before' : 'After'}</a>
+            <span>{positionLabel(view.edition.position, !day)}</span>
+          </th>
+        ))}
+      </tr>
+    </thead>
+    <tbody>
+      {ids.map((id) => (
+        <tr class:list={{ changed: !!changes(id) }}>
+          <th scope="row">
+            {id}
+            <span>{changes(id) ?? 'Unchanged'}</span>
+          </th>
+          {sides.map((view) => {
+            const claim = view.edition.claims.find((item) => item.id === id);
+            const excerpt =
+              claim &&
+              (delta.added.includes(id) ||
+                delta.removed.includes(id) ||
+                delta.changed.some(
+                  (change) => change.id === id && change.fields.includes('source'),
+                ))
+                ? citation(view, claim.sourceId)
+                : undefined;
+            return (
+              <td>
+                {claim ? (
+                  <>
+                    <a href={view.url + '#claim-' + id}>{claim.value}</a>
+                    {excerpt && (
+                      <p class="excerpt">
+                        {excerpt.body} <a href={excerpt.url}>{excerpt.heading}</a>
+                      </p>
+                    )}
+                    {changes(id) &&
+                      references(view, claim).map((source) => (
+                        <small>
+                          <a href={source.url}>{source.heading}</a>
+                        </small>
+                      ))}
+                  </>
+                ) : (
+                  'Absent'
+                )}
+              </td>
+            );
+          })}
+        </tr>
+      ))}
+    </tbody>
+  </table>
+  {delta.gammaChanges.length > 0 && <p>Graph changes · {delta.gammaChanges.join(', ')}</p>}
+</section>
