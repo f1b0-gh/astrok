@@ -1,0 +1,258 @@
+{
+  "renderer": "story-astro/1",
+  "modes": [
+    "static",
+    "enhance",
+    "explore"
+  ],
+  "downloads": [
+    "okf/search.json",
+    "graph/graph.json",
+    "graph/knowledge.sqlite",
+    "graph/query-guide.md",
+    "graph/sqlite-query.txt",
+    "llms.txt"
+  ],
+  "cases": {
+    "ferry": {
+      "pairs": [
+        [
+          "r1",
+          "r3"
+        ],
+        [
+          "r3",
+          "r6"
+        ],
+        [
+          "r1",
+          "r6"
+        ]
+      ],
+      "cuts": {
+        "r1": {
+          "position": {
+            "branch": "main",
+            "kind": "revision",
+            "revision": 1
+          },
+          "scope": {
+            "caseId": "ferry",
+            "audience": "public",
+            "space": "lab",
+            "policy": "public-v1"
+          },
+          "editionId": "r1",
+          "files": {
+            "knowledge/accounts.md": {
+              "size": 591,
+              "digest": "96c6da5aa131f09e81eba14e144a104d5fbb96adae9e85e43008ecb5807a1af4"
+            },
+            "knowledge/index.md": {
+              "size": 202,
+              "digest": "1c8c315606e178f4ade8dbf1550893f2b26e4827b0c3709435dbeaa4bc222050"
+            },
+            "public.json": {
+              "size": 2092,
+              "digest": "8da92d2dcc0e4aede4b6045d749bbb3ba4f31a733760aaa6f887cec605e30f11"
+            }
+          }
+        },
+        "r3": {
+          "position": {
+            "branch": "main",
+            "kind": "revision",
+            "revision": 3
+          },
+          "scope": {
+            "caseId": "ferry",
+            "audience": "public",
+            "space": "lab",
+            "policy": "public-v1"
+          },
+          "editionId": "r3",
+          "files": {
+            "knowledge/accounts.md": {
+              "size": 774,
+              "digest": "5ce547d223b8713a2cc1352b02d0091b7bf48380ee226647eee888c451d3abc6"
+            },
+            "knowledge/index.md": {
+              "size": 202,
+              "digest": "1c8c315606e178f4ade8dbf1550893f2b26e4827b0c3709435dbeaa4bc222050"
+            },
+            "public.json": {
+              "size": 2775,
+              "digest": "22182a1b19b69483189e5f28224ea879866489a84dae6ec6dfd6eb436c389524"
+            }
+          }
+        },
+        "r6": {
+          "position": {
+            "branch": "main",
+            "kind": "revision",
+            "revision": 6
+          },
+          "scope": {
+            "caseId": "ferry",
+            "audience": "public",
+            "space": "lab",
+            "policy": "public-v1"
+          },
+          "editionId": "r6",
+          "files": {
+            "knowledge/accounts.md": {
+              "size": 952,
+              "digest": "5116e504880e212e93cfeb8e89df20563c0e83120bf6338fcbef8764e64fe23c"
+            },
+            "knowledge/index.md": {
+              "size": 202,
+              "digest": "1c8c315606e178f4ade8dbf1550893f2b26e4827b0c3709435dbeaa4bc222050"
+            },
+            "public.json": {
+              "size": 3405,
+              "digest": "aa079a8c222002999b9fb90bf4b8265881ce62d6ff9f63ab57d4b2bd5f4d6fac"
+            }
+          }
+        }
+      }
+    },
+    "withdrawal": {
+      "pairs": [
+        [
+          "initial",
+          "confirmed"
+        ],
+        [
+          "confirmed",
+          "deadline"
+        ],
+        [
+          "initial",
+          "deadline"
+        ],
+        [
+          "initial",
+          "initial-v2"
+        ]
+      ],
+      "cuts": {
+        "initial": {
+          "position": {
+            "branch": "main",
+            "kind": "time",
+            "effectiveAt": "2026-12-18T09:04:00Z",
+            "knownAt": "2026-12-18T09:04:05Z"
+          },
+          "scope": {
+            "caseId": "withdrawal",
+            "audience": "public",
+            "space": "lab",
+            "policy": "public-v1"
+          },
+          "editionId": "initial",
+          "files": {
+            "knowledge/index.md": {
+              "size": 179,
+              "digest": "fd04162da9ae904efade3937e785a0679e9d9f53c526ca795993534e9fa444f3"
+            },
+            "knowledge/review.md": {
+              "size": 710,
+              "digest": "460f016ee14f63a9f742f9f2985532b9155867be8cdee9a2af60ce9718193bb5"
+            },
+            "public.json": {
+              "size": 2690,
+              "digest": "c3ec80c5881f94ad4bc971b13b9f084482e07bf858aa504570cc33ac236fda44"
+            }
+          }
+        },
+        "confirmed": {
+          "position": {
+            "branch": "main",
+            "kind": "time",
+            "effectiveAt": "2026-12-18T09:04:00Z",
+            "knownAt": "2026-12-18T09:12:00Z"
+          },
+          "scope": {
+            "caseId": "withdrawal",
+            "audience": "public",
+            "space": "lab",
+            "policy": "public-v1"
+          },
+          "editionId": "confirmed",
+          "files": {
+            "knowledge/index.md": {
+              "size": 179,
+              "digest": "fd04162da9ae904efade3937e785a0679e9d9f53c526ca795993534e9fa444f3"
+            },
+            "knowledge/review.md": {
+              "size": 996,
+              "digest": "08bc2954cf931cc1f923ed1244d7a6aabca815a1d39832539500753be9fad514"
+            },
+            "public.json": {
+              "size": 2300,
+              "digest": "4232d3bd6f40b4872d3c84c4182fa88508fffe83c563362b7c21cf68a8b085a6"
+            }
+          }
+        },
+        "deadline": {
+          "position": {
+            "branch": "main",
+            "kind": "time",
+            "effectiveAt": "2026-12-18T09:06:01Z",
+            "knownAt": "2026-12-18T09:12:00Z"
+          },
+          "scope": {
+            "caseId": "withdrawal",
+            "audience": "public",
+            "space": "lab",
+            "policy": "public-v1"
+          },
+          "editionId": "deadline",
+          "files": {
+            "knowledge/index.md": {
+              "size": 179,
+              "digest": "fd04162da9ae904efade3937e785a0679e9d9f53c526ca795993534e9fa444f3"
+            },
+            "knowledge/review.md": {
+              "size": 1085,
+              "digest": "f2b9a8cea7023f8fd0f32cf7ef50a2f5bac1b8e77d8d378a0499039ea5208f05"
+            },
+            "public.json": {
+              "size": 2414,
+              "digest": "eaa8f65430e74f2576c4be3441ff18c40f31a4e70423e46d76c31062d4f13353"
+            }
+          }
+        },
+        "initial-v2": {
+          "position": {
+            "branch": "main",
+            "kind": "time",
+            "effectiveAt": "2026-12-18T09:04:00Z",
+            "knownAt": "2026-12-18T09:04:05Z"
+          },
+          "scope": {
+            "caseId": "withdrawal",
+            "audience": "public",
+            "space": "lab",
+            "policy": "public-v1"
+          },
+          "editionId": "initial-v2",
+          "files": {
+            "knowledge/index.md": {
+              "size": 179,
+              "digest": "fd04162da9ae904efade3937e785a0679e9d9f53c526ca795993534e9fa444f3"
+            },
+            "knowledge/review.md": {
+              "size": 682,
+              "digest": "b4b37bbac3e6bcd08a360224ecaed3f1c7c032ac1c447255abdfadd8ae578ee3"
+            },
+            "public.json": {
+              "size": 2693,
+              "digest": "de643d6d2de1a6567156d21ec8c80a2fc6039cb564b30fc4511fba3ef587c5d1"
+            }
+          }
+        }
+      }
+    }
+  }
+}

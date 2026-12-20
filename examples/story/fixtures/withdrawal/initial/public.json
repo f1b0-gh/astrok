@@ -1,0 +1,104 @@
+{
+  "format": "audit.review/1",
+  "synthetic": true,
+  "scope": {
+    "caseId": "withdrawal",
+    "audience": "public",
+    "space": "lab",
+    "policy": "public-v1"
+  },
+  "editionId": "initial",
+  "position": {
+    "branch": "main",
+    "kind": "time",
+    "effectiveAt": "2026-12-18T09:04:00Z",
+    "knownAt": "2026-12-18T09:04:05Z"
+  },
+  "sources": [
+    {
+      "id": "route",
+      "documentId": "review",
+      "fragment": "storage-access"
+    },
+    {
+      "id": "permission",
+      "documentId": "review",
+      "fragment": "job-permission"
+    },
+    {
+      "id": "write",
+      "documentId": "review",
+      "fragment": "write-result"
+    },
+    {
+      "id": "dispatch",
+      "documentId": "review",
+      "fragment": "dispatch"
+    },
+    {
+      "id": "publication",
+      "documentId": "review",
+      "fragment": "publication"
+    }
+  ],
+  "findings": [
+    {
+      "id": "no_commit_route",
+      "subject": "A must lose all routes to storage",
+      "value": "violated",
+      "sourceId": "route",
+      "support": ["permission"]
+    },
+    {
+      "id": "no_committed_write",
+      "subject": "A must make no further writes",
+      "value": "unknown",
+      "sourceId": "write",
+      "support": ["dispatch"],
+      "gaps": [
+        {
+          "id": "write-result",
+          "state": "open",
+          "question": "Did the dispatched attempt commit by the cutoff?",
+          "explanations": [
+            {
+              "id": "committed",
+              "text": "The attempt committed.",
+              "support": [],
+              "challenge": []
+            },
+            {
+              "id": "no-commit",
+              "text": "The attempt did not commit by the cutoff.",
+              "support": [],
+              "challenge": []
+            }
+          ],
+          "observations": [
+            {
+              "id": "confirm",
+              "label": "Check the receipt and an independent readback together.",
+              "ifObserved": "Both match the same operation, attempt, resource and committed version.",
+              "wouldSupport": ["committed"],
+              "wouldChallenge": ["no-commit"]
+            },
+            {
+              "id": "exclude",
+              "label": "Check a complete, attributable storage history.",
+              "ifObserved": "Approved coverage excludes a matching commit throughout the interval.",
+              "wouldSupport": ["no-commit"],
+              "wouldChallenge": ["committed"]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "publication_due",
+      "subject": "B must publish by 09:06 UTC",
+      "value": "pending",
+      "sourceId": "publication",
+      "support": []
+    }
+  ]
+}

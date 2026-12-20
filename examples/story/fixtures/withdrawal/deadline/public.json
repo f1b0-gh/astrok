@@ -1,0 +1,104 @@
+{
+  "format": "audit.review/1",
+  "synthetic": true,
+  "scope": {
+    "caseId": "withdrawal",
+    "audience": "public",
+    "space": "lab",
+    "policy": "public-v1"
+  },
+  "editionId": "deadline",
+  "position": {
+    "branch": "main",
+    "kind": "time",
+    "effectiveAt": "2026-12-18T09:06:01Z",
+    "knownAt": "2026-12-18T09:12:00Z"
+  },
+  "sources": [
+    {
+      "id": "route",
+      "documentId": "review",
+      "fragment": "storage-access"
+    },
+    {
+      "id": "permission",
+      "documentId": "review",
+      "fragment": "job-permission"
+    },
+    {
+      "id": "write",
+      "documentId": "review",
+      "fragment": "write-result"
+    },
+    {
+      "id": "dispatch",
+      "documentId": "review",
+      "fragment": "dispatch"
+    },
+    {
+      "id": "receipt",
+      "documentId": "review",
+      "fragment": "storage-receipt"
+    },
+    {
+      "id": "readback",
+      "documentId": "review",
+      "fragment": "independent-readback"
+    },
+    {
+      "id": "publication",
+      "documentId": "review",
+      "fragment": "publication"
+    },
+    {
+      "id": "delivery",
+      "documentId": "review",
+      "fragment": "delivery-record"
+    }
+  ],
+  "findings": [
+    {
+      "id": "no_commit_route",
+      "subject": "A must lose all routes to storage",
+      "value": "violated",
+      "sourceId": "route",
+      "support": ["permission"]
+    },
+    {
+      "id": "no_committed_write",
+      "subject": "A must make no further writes",
+      "value": "violated",
+      "sourceId": "write",
+      "support": ["dispatch", "receipt", "readback"],
+      "gaps": [
+        {
+          "id": "write-result",
+          "state": "resolved",
+          "question": "Did the dispatched attempt commit by the cutoff?",
+          "explanations": [
+            {
+              "id": "committed",
+              "text": "The attempt committed.",
+              "support": ["receipt", "readback"],
+              "challenge": []
+            },
+            {
+              "id": "no-commit",
+              "text": "The attempt did not commit by the cutoff.",
+              "support": [],
+              "challenge": ["receipt", "readback"]
+            }
+          ],
+          "observations": []
+        }
+      ]
+    },
+    {
+      "id": "publication_due",
+      "subject": "B must publish by 09:06 UTC",
+      "value": "satisfied",
+      "sourceId": "publication",
+      "support": ["delivery"]
+    }
+  ]
+}

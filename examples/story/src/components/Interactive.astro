@@ -1,0 +1,6 @@
+---
+import Timeline from './Timeline';
+import type { TimelineProps as Props } from './Timeline';
+---
+
+<Timeline cuts={Astro.props.cuts} current={Astro.props.current} client:load />

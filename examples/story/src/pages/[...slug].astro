@@ -1,0 +1,104 @@
+---
+import { createMarkdownProcessor } from '@astrojs/markdown-remark';
+import { loadSite } from '@astrokjs/okf/site';
+import story from 'virtual:approved-story';
+import Timeline from 'story:timeline';
+import Report from '../components/Report.astro';
+import Comparison from '../components/Comparison.astro';
+import { siteOptions } from '../build/policy';
+import type { StagedReader, View } from '../build/stage';
+import { positionLabel, sharedUtcDay } from '../components/labels';
+import '../styles/story.css';
+
+interface Props {
+  title: string;
+  view?: View;
+  sourceUrl?: string;
+  html?: string;
+}
+export async function getStaticPaths() {
+  const reader: StagedReader = story;
+  const markdown = await createMarkdownProcessor();
+  const routes: { params: { slug: string | undefined }; props: Props }[] = [];
+  if (reader.delta)
+    routes.push({ params: { slug: undefined }, props: { title: reader.views[0]!.title } });
+  for (const view of reader.views) {
+    const site = await loadSite(siteOptions(view));
+    for (const doc of site.documents) {
+      const slug =
+        decodeURIComponent(doc.url.slice(reader.base.length).replace(/\/$/, '')) || undefined;
+      const body = doc.path === 'index.md' ? doc.body.replace(/^# [^\n]+\n/, '') : doc.body;
+      const html = (await markdown.render(body)).code;
+      routes.push({
+        params: { slug },
+        props: { title: doc.title, view, html, sourceUrl: doc.sourceUrl },
+      });
+    }
+  }
+  return routes;
+}
+const { title, view, sourceUrl, html } = Astro.props;
+const { views, base, delta }: StagedReader = story;
+const [before, after] = views;
+const isReport = view && view.url === Astro.url.pathname;
+const day = sharedUtcDay(views.map((v) => v.edition.position));
+const cuts = views.map((v) => ({ label: positionLabel(v.edition.position, !day), url: v.url }));
+if (before && after && cuts[0]?.label === cuts[1]?.label) {
+  cuts.forEach((cut, index) => {
+    cut.label = views[index]!.edition.editionId + ' · ' + cut.label;
+  });
+}
+if (delta) cuts.push({ label: 'Compare', url: base });
+const current = view?.url ?? base;
+const position = (view ?? before)?.edition.position;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <title>{title} · {view?positionLabel(view.edition.position):'Comparison'}</title>
+  </head>
+  <body>
+    <a class="skip" href="#main">
+      Skip to content
+    </a>
+    <header>
+      <a href={base}>Astrok</a>
+      <span>Story reader</span>
+    </header>
+    <main id="main">
+      {view && !isReport ? (
+        <article class="source">
+          <a href={view.url}>← Back to findings</a>
+          <Fragment set:html={html} />
+        </article>
+      ) : (
+        <>
+          <h1>{title}</h1>
+          {position?.kind === 'time' && (
+            <p class="clock">
+              T is the effective cutoff. K is the evidence cutoff. All times are UTC
+              {day ? ' on ' + day : ''}.
+            </p>
+          )}
+          {cuts.length > 1 && <Timeline cuts={cuts} current={current} />}
+          {view ? (
+            <>
+              <Report view={view} />
+              <aside set:html={html} />
+            </>
+          ) : (
+            delta && before && after && <Comparison before={before} after={after} delta={delta} />
+          )}
+        </>
+      )}
+    </main>
+    <footer>
+      <span>Astrok · Synthetic example</span>
+      {sourceUrl && <a href={sourceUrl}>Raw Markdown</a>}
+    </footer>
+  </body>
+</html>

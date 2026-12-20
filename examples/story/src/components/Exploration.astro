@@ -1,0 +1,9 @@
+---
+import Explorer from './Explorer';
+import type { Edition } from '@astrokjs/semantic';
+interface Props {
+  edition: Edition;
+}
+---
+
+<Explorer edition={Astro.props.edition} client:load />

@@ -1,0 +1,101 @@
+{
+  "format": "scene.public/1",
+  "synthetic": true,
+  "scope": {
+    "caseId": "ferry",
+    "audience": "public",
+    "space": "lab",
+    "policy": "public-v1"
+  },
+  "editionId": "r1",
+  "position": {
+    "branch": "main",
+    "kind": "revision",
+    "revision": 1
+  },
+  "sources": [
+    {
+      "id": "case-record",
+      "documentId": "accounts",
+      "fragment": "crossing"
+    },
+    {
+      "id": "accusation",
+      "documentId": "accounts",
+      "fragment": "allegation"
+    },
+    {
+      "id": "porter-account",
+      "documentId": "accounts",
+      "fragment": "porter"
+    },
+    {
+      "id": "baker-account",
+      "documentId": "accounts",
+      "fragment": "baker"
+    }
+  ],
+  "anchors": [
+    {
+      "id": "case-2",
+      "sourceId": "case-record"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "desertion",
+      "kind": "allegation",
+      "sourceId": "accusation",
+      "links": [
+        {
+          "predicate": "same_case_as",
+          "to": "case-2"
+        }
+      ],
+      "gaps": [
+        {
+          "id": "absence",
+          "state": "open",
+          "question": "Why did the captain leave before the last crossing?",
+          "explanations": [
+            {
+              "id": "deserted",
+              "text": "The captain ended the shift early.",
+              "support": ["porter-account"],
+              "challenge": ["baker-account"]
+            },
+            {
+              "id": "evacuated",
+              "text": "The captain answered a medical call.",
+              "support": ["baker-account"],
+              "challenge": ["porter-account"]
+            }
+          ],
+          "observations": []
+        }
+      ]
+    },
+    {
+      "id": "porter",
+      "kind": "evidence",
+      "sourceId": "porter-account",
+      "links": [
+        {
+          "predicate": "corroborates",
+          "to": "desertion"
+        }
+      ]
+    },
+    {
+      "id": "baker",
+      "kind": "evidence",
+      "sourceId": "baker-account",
+      "links": [
+        {
+          "predicate": "challenges",
+          "to": "desertion"
+        }
+      ]
+    }
+  ]
+}

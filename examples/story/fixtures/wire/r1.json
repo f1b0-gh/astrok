@@ -1,0 +1,134 @@
+{
+  "scope": {
+    "space": "lab",
+    "audience": "public",
+    "policy": "public-v1",
+    "caseId": "ferry"
+  },
+  "editionId": "r1",
+  "position": {
+    "kind": "revision",
+    "branch": "main",
+    "revision": 1
+  },
+  "priorPredicates": [
+    "scene:cites",
+    "scene:corroborates",
+    "scene:challenges",
+    "scene:qualifies"
+  ],
+  "format": "astrok-story/1",
+  "profile": "gamma34-eq21/1",
+  "sources": [
+    {
+      "id": "case-record",
+      "documentId": "accounts",
+      "fragment": "crossing",
+      "excerpt": "## Crossing\n\nTwo witnesses disagree about the last departure from Harbor Quay.\n\n",
+      "digest": "33c70eb9dc2bd861a16db47bc5d79044e9317f68962d32a8edd8a43c256970c9"
+    },
+    {
+      "id": "accusation",
+      "documentId": "accounts",
+      "fragment": "allegation",
+      "excerpt": "## Allegation\n\nThe harbor office reports that the captain left the quay before the last scheduled crossing.\n\n",
+      "digest": "41497bd933113ee535eefeaf5f8d43bd8a36203e069e96cb35e65cbf508c1af5"
+    },
+    {
+      "id": "porter-account",
+      "documentId": "accounts",
+      "fragment": "porter",
+      "excerpt": "## Porter\n\nThe porter heard the engine start at dusk. Six commuters were still waiting at the gate.\n\n",
+      "digest": "242f652a37c4a22bfc4fe78fa71338d06b5b7582d6a362cef4f374158dc76ff2"
+    },
+    {
+      "id": "baker-account",
+      "documentId": "accounts",
+      "fragment": "baker",
+      "excerpt": "## Baker\n\nThe baker saw the captain loading blankets and pointing toward the island clinic.\n\n",
+      "digest": "eed32f4b3f2a0fa1a0d69c1b65150d1d1908d8deade7730a2d1eb27b7b5ccafc"
+    }
+  ],
+  "anchors": [
+    {
+      "id": "case-2",
+      "sourceId": "case-record"
+    }
+  ],
+  "claims": [
+    {
+      "id": "desertion",
+      "subject": "ferry",
+      "value": "allegation",
+      "order": 0,
+      "sourceId": "accusation",
+      "support": [],
+      "gaps": [
+        {
+          "id": "absence",
+          "question": "Why did the captain leave before the last crossing?",
+          "state": "open",
+          "explanations": [
+            {
+              "id": "deserted",
+              "text": "The captain ended the shift early.",
+              "support": [
+                "porter-account"
+              ],
+              "challenge": [
+                "baker-account"
+              ]
+            },
+            {
+              "id": "evacuated",
+              "text": "The captain answered a medical call.",
+              "support": [
+                "baker-account"
+              ],
+              "challenge": [
+                "porter-account"
+              ]
+            }
+          ],
+          "observations": []
+        }
+      ]
+    },
+    {
+      "id": "porter",
+      "subject": "ferry",
+      "value": "evidence",
+      "order": 1,
+      "sourceId": "porter-account",
+      "support": [],
+      "gaps": []
+    },
+    {
+      "id": "baker",
+      "subject": "ferry",
+      "value": "evidence",
+      "order": 2,
+      "sourceId": "baker-account",
+      "support": [],
+      "gaps": []
+    }
+  ],
+  "links": [
+    {
+      "from": "desertion",
+      "predicate": "scene:same_case_as",
+      "to": "case-2"
+    },
+    {
+      "from": "porter",
+      "predicate": "scene:corroborates",
+      "to": "desertion"
+    },
+    {
+      "from": "baker",
+      "predicate": "scene:challenges",
+      "to": "desertion"
+    }
+  ],
+  "gamma": []
+}

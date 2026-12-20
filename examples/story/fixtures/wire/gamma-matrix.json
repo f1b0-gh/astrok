@@ -1,0 +1,5 @@
+{
+  "event": {"event":[-3,-2,-1,0,1,2,3], "thing":[2], "concept":[3]},
+  "thing": {"event":[-2], "thing":[-2,0,2], "concept":[3]},
+  "concept": {"event":[-3], "thing":[-3], "concept":[-3,0,3]}
+}

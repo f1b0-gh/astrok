@@ -1,0 +1,32 @@
+{
+  "name": "@astrokjs/example-story",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=26 <27"
+  },
+  "license": "MIT OR Apache-2.0",
+  "scripts": {
+    "build": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@astrojs/markdown-remark": "7.4.0",
+    "@astrokjs/astro": "0.2.0-beta.1",
+    "@astrokjs/okf": "0.2.0-beta.1",
+    "@astrokjs/worker": "0.2.0-beta.1",
+    "@solidjs/web": "2.0.5",
+    "astro": "7.4.13",
+    "solid-js": "2.0.5",
+    "zod": "4.6.7",
+    "@astrokjs/semantic": "0.1.0-beta.1",
+    "parse5": "7.3.0"
+  },
+  "devDependencies": {
+    "@astrokjs/testing": "0.2.0-beta.1",
+    "@solidjs/compiler": "2.0.4",
+    "@solidjs/vite-plugin": "3.0.1",
+    "typescript": "6.0.3",
+    "vite": "8.3.8"
+  }
+}

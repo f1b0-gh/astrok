@@ -1,0 +1,356 @@
+:root {
+  --ink: #142e3c;
+  --quiet: #465f6a;
+  --rule: #bac9c7;
+  --paper: #fcfbf6;
+  --accent: #93502e;
+  --link: #0c5d66;
+  --wash: #e8f0ed;
+  --serif: Georgia, 'Times New Roman', serif;
+  font:
+    1.05rem/1.6 system-ui,
+    sans-serif;
+  color: var(--ink);
+  background: var(--paper);
+  border-top: 5px solid var(--ink);
+}
+
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0 auto;
+  width: min(56rem, 91%);
+  overflow-wrap: anywhere;
+}
+a {
+  color: var(--link);
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 1px;
+}
+a:hover {
+  text-decoration-thickness: 2px;
+}
+:focus-visible {
+  outline: 3px solid #b65b27;
+  outline-offset: 4px;
+}
+:target {
+  scroll-margin-top: 1.2rem;
+}
+.skip {
+  position: absolute;
+  left: -100vw;
+  top: 1rem;
+}
+.skip:focus {
+  left: 1rem;
+  padding: 0.75rem;
+  background: white;
+}
+header,
+footer,
+.references,
+.outcome {
+  display: flex;
+  align-items: baseline;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+header,
+footer {
+  justify-content: space-between;
+  font-size: 0.88rem;
+  color: var(--quiet);
+  padding: 1.2rem 0;
+  border-bottom: 1px solid var(--rule);
+}
+header a {
+  font: 700 1.55rem var(--serif);
+  text-decoration: none;
+  color: var(--ink);
+}
+header a::before {
+  content: '';
+  display: inline-block;
+  width: 0.7em;
+  height: 0.7em;
+  transform: rotate(45deg);
+  border: 4px double var(--accent);
+  margin-right: 0.55em;
+}
+footer {
+  margin-top: 4rem;
+  border-top: 1px solid var(--rule);
+  border-bottom: 0;
+}
+main {
+  margin: 3.5rem auto;
+}
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--serif);
+  line-height: 1.15;
+  text-wrap: balance;
+}
+h1 {
+  font-size: clamp(2.35rem, 6.6vw, 4.4rem);
+  font-weight: 500;
+  letter-spacing: -0.04em;
+  margin: 0 0 1.2rem;
+}
+h2 {
+  font-size: clamp(1.7rem, 4vw, 2.4rem);
+  margin: 0.45rem 0 1rem;
+}
+h3 {
+  font-size: 1.6rem;
+  margin: 0 0 0.75rem;
+}
+h4 {
+  font-size: 1.2rem;
+  margin: 0.5rem 0;
+}
+p {
+  margin: 0.6rem 0;
+  max-width: 68ch;
+}
+small,
+.clock,
+.references,
+aside {
+  font-size: 0.87rem;
+  color: var(--quiet);
+}
+.eyebrow,
+header span,
+.outcome span {
+  font:
+    600 0.78rem/1.6 ui-monospace,
+    monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--accent);
+}
+#timeline {
+  margin: 2rem 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  padding: 0.35rem 0;
+}
+#timeline a {
+  flex: 1 1 auto;
+  padding: 0.8rem;
+  text-align: center;
+  border: 1px solid var(--rule);
+  border-radius: 0.24rem;
+  text-decoration: none;
+  font-size: 0.94rem;
+  font-weight: 600;
+}
+#timeline a:hover {
+  background: var(--wash);
+}
+#timeline a[aria-current] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--paper);
+}
+.report,
+.comparison {
+  margin: 2.4rem 0;
+}
+.claims,
+.accounts,
+.relations {
+  list-style: none;
+  padding: 0;
+}
+.claims {
+  counter-reset: claim;
+}
+.claims > li {
+  position: relative;
+  padding: 2rem 0 2.4rem 4rem;
+  border-top: 1px solid var(--rule);
+  counter-increment: claim;
+}
+.claims > li::before {
+  content: counter(claim, decimal-leading-zero);
+  position: absolute;
+  left: 0.25rem;
+  top: 2.1rem;
+  color: var(--accent);
+  font: italic 1.5rem var(--serif);
+}
+.claims > li:target,
+.source :target {
+  border-top: 3px solid var(--accent);
+}
+.outcome {
+  gap: 0.6rem;
+}
+.outcome strong {
+  padding: 0.1rem 0.5rem;
+  background: var(--wash);
+  font-size: 0.9rem;
+}
+.outcome span {
+  color: var(--quiet);
+}
+.references {
+  margin: 0.8rem 0 0.1rem;
+}
+.relations {
+  font:
+    0.85rem/1.75 ui-monospace,
+    monospace;
+}
+.records {
+  margin-top: 1.25rem;
+}
+.records,
+.question {
+  border-left: 3px solid var(--rule);
+  padding-left: 1rem;
+}
+.question {
+  padding: 1.1rem 1.4rem;
+  margin-top: 1.6rem;
+  background: var(--wash);
+  border-color: var(--link);
+}
+.accounts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: 1rem;
+  margin: 1.25rem 0;
+}
+.accounts li {
+  background: var(--paper);
+  padding: 1rem;
+}
+.support span {
+  display: block;
+  margin-top: 0.85rem;
+  font-weight: bold;
+  font-size: 0.85rem;
+}
+details {
+  margin: 0.3rem 0;
+}
+summary {
+  cursor: pointer;
+  color: var(--link);
+  font-weight: 550;
+  padding: 0.3rem 0;
+}
+summary:hover {
+  text-decoration: underline;
+}
+blockquote {
+  margin: 0.4rem 0;
+  font: 1.12rem/1.5 var(--serif);
+}
+.observation {
+  border-top: 1px solid var(--rule);
+}
+.observation p {
+  font-size: 0.9rem;
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  table-layout: fixed;
+  text-align: left;
+}
+caption {
+  text-align: left;
+  padding-bottom: 1rem;
+}
+th,
+td {
+  padding: 1rem;
+  border-bottom: 1px solid var(--rule);
+  font-variant-numeric: tabular-nums;
+}
+td .excerpt {
+  font: 1.05rem/1.45 var(--serif);
+  margin-bottom: 0;
+}
+td small {
+  display: block;
+  font-size: 0.82rem;
+  margin-top: 0.25rem;
+}
+th span {
+  display: block;
+  color: var(--quiet);
+  font-size: 0.85rem;
+  font-weight: 400;
+}
+.changed {
+  background: var(--wash);
+}
+.changed th span {
+  font-weight: 600;
+  color: var(--accent);
+}
+.sources li {
+  padding: 0.4rem 0;
+}
+.sources small {
+  margin-left: 1rem;
+}
+.sources :target {
+  background: var(--wash);
+}
+.source {
+  max-width: 42rem;
+  margin: auto;
+}
+.source h1 {
+  margin-top: 1.75rem;
+}
+.source h2 {
+  margin-top: 1.75rem;
+  font-size: 1.55rem;
+}
+.source p {
+  font: 1.23rem/1.6 var(--serif);
+}
+aside {
+  margin-top: 1.75rem;
+  border-top: 1px solid var(--rule);
+  padding-top: 1.25rem;
+}
+@media (max-width: 42rem) {
+  main {
+    margin: 2rem auto;
+  }
+  .claims > li {
+    padding: 1.25rem 0;
+  }
+  .claims > li::before {
+    position: static;
+    display: block;
+    margin-bottom: 0.5rem;
+  }
+  .question {
+    padding: 0.85rem;
+  }
+  th,
+  td {
+    padding: 0.75rem 0.4rem;
+    font-size: 0.9rem;
+  }
+  th span {
+    font-size: 0.8rem;
+  }
+  #timeline a {
+    min-width: 5rem;
+  }
+}

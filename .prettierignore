@@ -5,3 +5,6 @@
 # Preserve upstream font, license and binary asset inputs verbatim.
 **/LICENSE*
 **/NOTICE
+
+# Story approvals, exact source sections and the wire tests pin these bytes.
+examples/story/fixtures/

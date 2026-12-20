@@ -1,0 +1,75 @@
+---
+import Evidence from './Evidence.astro';
+import OpenQuestion from './OpenQuestion.astro';
+import Exploration from 'story:exploration';
+import type { View } from '../build/stage';
+import { citation, positionLabel } from './labels';
+interface Props {
+  view: View;
+}
+const { view } = Astro.props;
+const { edition } = view;
+function target(id: string) {
+  const anchor = edition.anchors.find((item) => item.id === id);
+  if (anchor) return citation(view, anchor.sourceId).url;
+  return '#claim-' + id;
+}
+---
+
+<section class="report">
+  <p class="eyebrow">
+    {edition.position.branch} · {edition.editionId} · {positionLabel(edition.position)}
+  </p>
+  <h2>Findings and evidence</h2>
+  <ol class="claims">
+    {edition.claims.map((claim) => {
+      const source = citation(view, claim.sourceId);
+      const links = edition.links.filter((link) => link.from === claim.id);
+      return (
+        <li id={'claim-' + claim.id}>
+          <h3>{source.heading}</h3>
+          <p class="outcome">
+            <strong>{claim.value}</strong> <span>{claim.id}</span>
+          </p>
+          <p>
+            <strong>{claim.subject}</strong> · {source.body}
+          </p>
+          <p class="references">
+            <a href={source.url}>{source.heading}</a> <a href={source.raw}>Raw Markdown</a>
+          </p>
+          <small>{view.evidenceLabel}</small>
+          {claim.support.length > 0 && (
+            <div class="records">
+              <h4>Supporting records</h4>
+              {claim.support.map((sourceId) => (
+                <Evidence view={view} sourceId={sourceId} />
+              ))}
+            </div>
+          )}
+          {links.length > 0 && (
+            <ul class="relations">
+              {links.map((link) => (
+                <li>
+                  {link.predicate} <a href={target(link.to)}>{link.to}</a>
+                </li>
+              ))}
+            </ul>
+          )}
+          {claim.gaps.map((gap) => (
+            <OpenQuestion view={view} gap={gap} />
+          ))}
+        </li>
+      );
+    })}
+  </ol>
+  <h2>Sources</h2>
+  <ul class="sources">
+    {view.sources.map((source) => (
+      <li id={'source-' + source.id}>
+        <a href={source.url}>{citation(view, source.id).heading}</a>
+        <small>{source.id}</small>
+      </li>
+    ))}
+  </ul>
+  <Exploration edition={edition} />
+</section>

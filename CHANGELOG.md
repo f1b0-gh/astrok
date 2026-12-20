@@ -1,5 +1,14 @@
 # Changelog
 
+## @astrokjs/semantic 0.1.0-beta.1 — 2026-12-21
+
+- Read approved editions from JSON or compile them from annotated OKF Markdown with Node 26.
+- Compare claims and evidence across revisions or time cutoffs. Follow cited links through the
+  native Rust reader or an optional WebAssembly worker.
+- Build the ferry and withdrawal examples as static sites. Both use synthetic data.
+- The npm beta includes JavaScript and declarations. The engine is built separately from source.
+  Independent host adoption is pending. The eight core packages keep their current versions.
+
 ## 0.2.0-beta.1 — 2026-12-19
 
 - Use Node 26 for development, examples and CI. The eight public packages accept Node 24 and 26.
