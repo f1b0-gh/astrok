@@ -11,31 +11,40 @@ import {
 } from './schema.js';
 import { resolveSources, type LoadedSite } from './sources.js';
 
+const storyKey = 'x-astrok-story';
+const authoredClaim = claimSchema.omit({ sourceId: true }).extend({
+  fragment: z.string().min(1),
+  support: claimSchema.shape.support.default([]),
+  links: z
+    .array(linkSchema.omit({ from: true }))
+    .max(2000)
+    .default([]),
+});
 const extension = z.strictObject({
   version: z.literal(1),
-  claims: z
-    .array(
-      claimSchema
-        .omit({ sourceId: true })
-        .extend({ fragment: z.string().min(1), support: claimSchema.shape.support.default([]) }),
-    )
-    .max(500),
-  links: z.array(linkSchema).max(2000).default([]),
+  claims: z.array(authoredClaim).max(500),
 });
+
 export function compileEdition(site: LoadedSite, context: EditionContext): Edition {
   const { gammaEdgeIds = [], ...approved } = contextSchema.parse(context);
   const claims: Edition['claims'] = [];
   const links: Edition['links'] = [];
   const refs = [];
   for (const doc of site.bundle.documents) {
-    if (doc.metadata.astrok_story === undefined) continue;
-    const story = extension.parse(doc.metadata.astrok_story);
-    for (const { fragment, ...claim } of story.claims) {
+    const annotation = doc.metadata[storyKey];
+    if (doc.kind !== 'concept' || annotation === undefined) continue;
+    const story = extension.safeParse(annotation);
+    if (!story.success) {
+      const field = [storyKey, ...(story.error.issues[0]?.path ?? [])].join('.');
+      throw new Error(`${doc.path}: invalid ${field}`, { cause: story.error });
+    }
+    for (const { fragment, links: outgoing, ...claim } of story.data.claims) {
+      if (claims.length >= 500 || links.length + outgoing.length > 2000)
+        throw new Error('LimitExceeded');
       refs.push({ id: claim.id, documentId: doc.id, fragment });
       claims.push({ ...claim, sourceId: claim.id });
+      for (const link of outgoing) links.push({ from: claim.id, ...link });
     }
-    links.push(...story.links);
-    if (claims.length > 500 || links.length > 2000) throw new Error('LimitExceeded');
   }
   return parseEdition({
     format: 'astrok-story/1',

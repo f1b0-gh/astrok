@@ -154,9 +154,15 @@ The experimental `@astrokjs/semantic` package defines `astrok-story/1`. Its root
 exchange and exposes a reader with an injected engine. Zod 4.6.7 matches the existing workspace pin
 and supplies strict decoders and inferred types for the exchange. Its cost is confined to consumers
 of the pilot. Use `decodeEdition` on unparsed JSON to reject repeated keys and check the original
-size. Use `parseEdition` for materialized values. The Node entry compiles `astrok_story.version: 1`
-from approved Markdown through public OKF exports. Each source refers to one heading and hashes the
-exact section, including child headings and original line endings.
+size. Use `parseEdition` for materialized values.
+
+The Node entry compiles the optional
+[`x-astrok-story` version 1 extension](examples/story/README.md#author-and-review-a-view) on
+approved OKF concepts. A concept can contain several claims. A typed link originates at its
+enclosing claim and targets a stable claim ID within the approved edition. Ordinary OKF links still
+connect documents. Bundle metadata never supplies claims. Each source refers to one heading and
+hashes the exact section, including child headings and original line endings. Audience, cutoffs and
+comparison permissions stay with the host. Applications can produce the same exchange directly.
 
 The private Rust crate in [crates/astrok-semantic](crates/astrok-semantic/Cargo.toml) shares one
 validator, comparison engine and bounded traversal between a native stdin command and optional

@@ -25,7 +25,9 @@ test('author_ids_survive_heading_changes', async () => {
     edition.claims.map((c) => c.id),
     ['desertion', 'baker'],
   );
-  assert.equal(edition.links[0].predicate, 'scene:challenges');
+  assert.deepEqual(edition.links, [
+    { from: 'baker', predicate: 'scene:challenges', to: 'desertion' },
+  ]);
   assert.deepEqual(
     edition.sources.map((s) => s.fragment),
     ['report', 'witness'],
@@ -44,13 +46,79 @@ test('author_ids_survive_heading_changes', async () => {
   const next = compileEdition(site, context);
   assert.equal(next.claims[1].id, 'baker');
   assert.notEqual(next.sources[1].digest, edition.sources[1].digest);
-  const claims = doc.metadata.astrok_story.claims;
+  const claims = doc.metadata['x-astrok-story'].claims;
   claims[1].order = claims[0].order;
   assert.throws(() => compileEdition(site, context));
   claims[1].order = 1;
   claims[1].id = claims[0].id;
   assert.throws(() => compileEdition(site, context));
 });
+test('only the story compiler interprets concept annotations', async () => {
+  const site = await loadSite({ root, strictLinks: true });
+  const doc = site.bundle.documents.find((d) => d.id === 'crossing');
+  const index = site.bundle.documents.find((d) => d.kind === 'index');
+  index.metadata['x-astrok-story'] = { version: 99 };
+  assert.equal(compileEdition(site, context).claims.length, 2);
+
+  const source = doc.source.replace('version: 1', 'version: 2');
+  Object.assign(doc, parseSource(source, doc.path).document);
+  site.raw.set(doc.path, source);
+  assert.equal(doc.type, 'Scene');
+  assert.equal(doc.metadata['x-astrok-story'].version, 2);
+  assert.match(doc.body, /disputes the .*report/);
+  assert.doesNotMatch(doc.body, /x-astrok-story/);
+  assert.throws(() => compileEdition(site, context), /crossing\.md.*x-astrok-story.*version/);
+  assert.equal(doc.source, source);
+  assert.equal(doc.metadata['x-astrok-story'].version, 2);
+  delete doc.metadata['x-astrok-story'];
+  assert.deepEqual(compileEdition(site, context).claims, []);
+});
+
+test('authors cannot attach an outgoing link to another claim by overriding its origin', async () => {
+  const site = await loadSite({ root });
+  const doc = site.bundle.documents.find((d) => d.id === 'crossing');
+  doc.metadata['x-astrok-story'].claims[1].links[0].from = 'desertion';
+  assert.throws(
+    () => compileEdition(site, context),
+    /crossing\.md.*x-astrok-story.*claims\.1\.links\.0/,
+  );
+});
+
+test('a link across concepts needs both claims in the approved edition', async () => {
+  const site = await loadSite({ root, strictLinks: true });
+  const source = `---
+type: Review
+x-astrok-story:
+  version: 1
+  claims:
+    - id: review
+      subject: ferry
+      value: follow-up
+      order: 2
+      fragment: notes
+      links: [{ predicate: 'scene:questions', to: baker }]
+---
+## Notes
+
+We still need to check the [witness account](crossing.md#witness).
+`;
+  const review = parseSource(source, 'review.md').document;
+  site.bundle.documents.unshift(review);
+  site.raw.set(review.path, source);
+  const edition = compileEdition(site, context);
+  assert.deepEqual(
+    edition.links.find((link) => link.from === 'review'),
+    {
+      from: 'review',
+      predicate: 'scene:questions',
+      to: 'baker',
+    },
+  );
+  assert.equal(edition.sources.find((s) => s.id === 'review').documentId, 'review');
+  site.bundle.documents = [review];
+  assert.throws(() => compileEdition(site, context), /UnavailableTarget/);
+});
+
 test('hash the original section including nested headings, fences, accents and CRLF', async () => {
   const site = await loadSite({ root });
   const doc = site.bundle.documents.find((d) => d.id === 'crossing');

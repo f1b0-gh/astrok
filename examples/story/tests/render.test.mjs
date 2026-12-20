@@ -18,13 +18,16 @@ test('a different host renders the same report without importing either example 
     'index.md': '# Orchard survey\n\n- [Field notes](notes.md)\n',
     'notes.md': `---
 type: Observation
-astrok_story:
+x-astrok-story:
   version: 1
   claims:
     - { id: sample, subject: apple, value: flowering, fragment: first, order: 0 }
-    - { id: repeat, subject: apple, value: fruiting, fragment: second, order: 1 }
-  links:
-    - { from: repeat, predicate: 'survey:recounts', to: sample }
+    - id: repeat
+      subject: apple
+      value: fruiting
+      fragment: second
+      order: 1
+      links: [{ predicate: 'survey:recounts', to: sample }]
 ---
 
 # Field notes

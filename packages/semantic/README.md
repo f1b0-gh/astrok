@@ -68,8 +68,10 @@ evidence exists.
 
 ## Optional integrations
 
-- `@astrokjs/semantic/node` also provides `compileEdition` for approved OKF sources annotated with
-  `astrok_story.version: 1`.
+- `@astrokjs/semantic/node` also provides `compileEdition` for approved OKF concepts. The optional
+  [`x-astrok-story` extension](https://github.com/f1b0-gh/astrok/blob/semantic-v0.1.0-beta.1/examples/story/fixtures/author/knowledge/crossing.md)
+  (version 1) attaches claims to headings and outgoing links to claims. The host supplies the
+  edition context separately. Anyone with the Markdown source can read its full frontmatter.
 - `@astrokjs/semantic/browser` provides `browserEngine`. The application supplies a loader for the
   WebAssembly implementation and manages its worker and lifetime.
 - `@astrokjs/semantic/sqlite` provides a disposable question index using the optional OKF SQLite

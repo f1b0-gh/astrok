@@ -25,12 +25,40 @@ before narrowing access. A toolchain failure can stop the command before the pub
 
 ## Author and review a view
 
-Start with [the two-file author example](fixtures/author/knowledge/crossing.md). On an OKF concept,
-`astrok_story.version: 1` opts into story compilation. Choose a stable claim ID, a distinct numeric
-order, a subject, a value and a heading fragment. A heading rename changes the fragment. Keep the
-claim ID. In this authoring format the claim ID is also the ID of its source. Use `support` for
-additional sources and `links` for explicit qualified predicates. A proposed observation belongs in
-a gap and carries no evidence of its own.
+Start with [the two-file author example](fixtures/author/knowledge/crossing.md). Read the Markdown
+alone and follow the link from the baker’s account to the report. Both claims are in one concept.
+The optional `x-astrok-story` extension lets a reader distinguish them and follow the challenge
+between them.
+
+```yaml
+x-astrok-story:
+  version: 1
+  claims:
+    - { id: desertion, subject: ferry, value: allegation, fragment: report, order: 0 }
+    - id: baker
+      subject: ferry
+      value: testimony
+      fragment: witness
+      order: 1
+      links:
+        - { predicate: 'scene:challenges', to: desertion }
+```
+
+- Give each claim a stable ID and a distinct nonnegative integer order across the edition. The
+  heading fragment identifies the cited section in this concept. When a heading changes, update the
+  fragment and keep the claim ID. The compiler uses the claim ID as its section source ID.
+- Put each outgoing link on its originating claim. Its qualified predicate describes the relation.
+  The target is a claim ID in this or another approved concept. A hidden or missing target stops
+  compilation. Use `support` for additional section source IDs. A hypothetical observation belongs
+  in a gap and supplies no evidence.
+- Keep ordinary Markdown links for navigation. Use OKF `sources` and footnotes for attribution.
+  [OKF 0.3](https://github.com/open-knowledge-format/open-knowledge-format/blob/main/SPEC.md#41-frontmatter)
+  allows producer extensions. Its
+  [deferred features](https://github.com/open-knowledge-format/open-knowledge-format/blob/main/SPEC.md#122-considered-and-deferred)
+  include typed concept relationships. Astrok interprets these claim links only in the story reader.
+- Only concept frontmatter opts in. A regular OKF reader can ignore the extension. The story
+  compiler rejects unsupported versions and malformed annotations. Anyone receiving the raw Markdown
+  can read every field. Include only content approved for that audience.
 
 An application can instead supply a complete `knowledge/` tree and one sibling `public.json` for
 each cut. The [ferry](fixtures/ferry/r1/public.json) and
