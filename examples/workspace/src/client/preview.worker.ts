@@ -1,5 +1,5 @@
 import { taskHandler } from '@astrokjs/worker';
-import { inspectTables } from '@astrokjs/worker/spec';
+import { inspectTables, isAtkaTable } from '@astrokjs/worker/spec';
 import { fromMarkdown } from 'mdast-util-from-markdown';
 import { toString } from 'mdast-util-to-string';
 import { preview } from './preview';
@@ -7,7 +7,7 @@ import { preview } from './preview';
 const handle = taskHandler(preview, (source) => {
   const tree = fromMarkdown(source);
   const markers = tree.children.flatMap((n) =>
-    n.type === 'code' && n.lang === 'lo-spec-table' && n.position
+    n.type === 'code' && isAtkaTable(n.lang) && n.position
       ? [{ header: n.value, line: n.position.start.line, end: n.position.end.line }]
       : [],
   );

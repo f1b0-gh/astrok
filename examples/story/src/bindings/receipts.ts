@@ -1,9 +1,9 @@
-import { reviewWebExamples, type WebReview } from '@astrokjs/testing/examples';
+import { ATKA_NATIVE_PROFILE, reviewWebExamples, type WebReview } from '@astrokjs/testing/examples';
 import { z } from 'zod';
 
 const digest = z.hash('sha256');
 const webReceipt = z.strictObject({
-  profile: z.literal('lo-spec-native/1'),
+  profile: z.literal(ATKA_NATIVE_PROFILE),
   spec: digest,
   bindings: digest,
   cases: z

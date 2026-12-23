@@ -155,9 +155,9 @@ material that every visitor may read. The original source is downloadable.
 ### Check an example before showing a result
 
 Suppose the help panel says that retrying a save after a lost reply records one revision. Give the
-example a stable ID and record the expected revision in the article. Run a trusted lo-spec binding
+example a stable ID and record the expected revision in the article. Run a trusted Atka binding
 in a fresh browser session. Give the binding only the inputs. Read the actual revision from the
-application and let lo-spec compare it with the expectation.
+application and let Atka compare it with the expectation.
 
 Install the optional report checker alongside your build dependencies.
 

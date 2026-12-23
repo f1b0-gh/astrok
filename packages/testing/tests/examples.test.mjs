@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { reviewWebExamples } from '@astrokjs/testing/examples';
+import { ATKA_NATIVE_PROFILE, reviewWebExamples } from '@astrokjs/testing/examples';
 
 const lock = {
   format: 1,
@@ -41,7 +41,7 @@ const report = {
   format: 1,
   status: 'passed',
   target: 'web',
-  verifier_profile: 'lo-spec-native/1',
+  verifier_profile: ATKA_NATIVE_PROFILE,
   spec_digest: lock.spec_digest,
   run: 'private-path',
   results: [row],
@@ -74,6 +74,17 @@ test('a current native web report produces only the public identifiers and input
   assert.throws(() => updated.accept(report));
   receipt.cases.length = 0;
   assert.equal(review.current(receipt), false);
+});
+
+test('only the Atka native profile can issue or reuse a web receipt', () => {
+  assert.equal(ATKA_NATIVE_PROFILE, 'atka-native/1');
+  const review = reviewWebExamples(bundle);
+  const receipt = review.accept({ ...report, verifier_profile: 'atka-native/1' });
+  assert.equal(receipt.profile, 'atka-native/1');
+  for (const profile of ['lo-spec-native/1', 'atka-native/2', undefined]) {
+    assert.throws(() => review.accept({ ...report, verifier_profile: profile }));
+    assert.equal(review.current({ ...receipt, profile }), false);
+  }
 });
 
 test('missing cases, drift, failed execution and mismatched observations cannot pass', () => {

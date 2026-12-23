@@ -25,7 +25,7 @@ updated outline to select it.
   [runtime](packages/runtime/README.md) and choose which public content can be
   [saved offline](packages/pwa/README.md).
 - [Verify an example](packages/testing/README.md#executable-documentation) against a real
-  application with lo-spec. Astrok checks the report and returns a small receipt. A change to a
+  application with Atka. Astrok checks the report and returns a small receipt. A change to a
   reviewed input invalidates the result. The application decides how to present the evidence.
 
 ## What you get from one Markdown file
@@ -154,7 +154,7 @@ Both examples include a `/docs/` deployment base; use your site's actual base in
 | [@astrokjs/worker](packages/worker/README.md)   | Optional background computation and search                    |
 | [@astrokjs/pwa](packages/pwa/README.md)         | Opt-in offline publication and service worker registration    |
 | [@astrokjs/syntax](packages/syntax/README.md)   | Reviewed Rust source links and incremental Markdown outlines  |
-| [@astrokjs/testing](packages/testing/README.md) | Interaction tests, claim inventories and lo-spec web receipts |
+| [@astrokjs/testing](packages/testing/README.md) | Interaction tests, claim inventories and Atka web receipts |
 
 [astro-pkg]: packages/astro/README.md
 [okf-pkg]: packages/okf/README.md

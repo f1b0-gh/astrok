@@ -1,3 +1,7 @@
+export function isAtkaTable(language: string | null | undefined): boolean {
+  return language === 'atka-table';
+}
+
 /** Editing hints for the simple pipe-table profile. Only the native verifier can issue evidence. */
 export interface MarkedTable {
   header: string;
@@ -28,7 +32,7 @@ export function inspectTables(source: string, markers: readonly MarkedTable[]) {
       )
         issue(marker.line, 'Missing operation, category or targets');
     } catch {
-      issue(marker.line, 'Invalid lo-spec-table JSON');
+      issue(marker.line, 'Invalid Atka table JSON');
     }
     let at = marker.end;
     while (at < lines.length && !lines[at]?.trim()) at++;

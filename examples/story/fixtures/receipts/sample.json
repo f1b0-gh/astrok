@@ -45,7 +45,7 @@
     "format": 1,
     "status": "passed",
     "target": "web",
-    "verifier_profile": "lo-spec-native/1",
+    "verifier_profile": "atka-native/1",
     "spec_digest": "2c8ce3998005408c595bd4943b780201556286cb7f2689b6b7e3ae4fd94fed3f",
     "results": [
       {
