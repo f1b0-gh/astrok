@@ -48,12 +48,12 @@ those source files, not in the generated pages.
 
 ## Use it in your Astro project
 
-Use Node 26. Set the override in the root of your npm project. Both SVGO and its dependency
-`css-select` request the older parser. Run `npm ls css-what` after installation to confirm that both
-resolve to 8.1.0.
+Use Node 26. Set both overrides at the root of your npm project so they cover the SVG optimizer and
+Markdown dependencies. Run `npm ls css-what parse5` after installation to confirm that every copy of
+`css-what` resolves to 8.1.0 and every copy of `parse5` resolves to 8.1.1.
 
 ```sh
-npm pkg set overrides.css-what=8.1.0
+npm pkg set overrides.css-what=8.1.0 overrides.parse5=8.1.1
 npm install --save-exact astro@7.4.13 @astrojs/markdown-remark@7.4.0 \
   @astrokjs/astro@0.2.0-beta.2 @astrokjs/okf@0.2.0-beta.2
 ```

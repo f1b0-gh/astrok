@@ -87,11 +87,11 @@ Open <http://127.0.0.1:4341/workspace/> for guides and interactive demos.
 
 ## Use it in your Astro project
 
-Use Node 26 and a compatible Astro 7 project. Set the override at the root of your npm project so it
-also covers Astro's SVG optimizer.
+Use Node 26 and a compatible Astro 7 project. Set both overrides at the project root to cover the
+SVG optimizer and Markdown dependencies.
 
 ```sh
-npm pkg set overrides.css-what=8.1.0
+npm pkg set overrides.css-what=8.1.0 overrides.parse5=8.1.1
 npm install --save-exact @astrokjs/astro@0.2.0-beta.2 @astrokjs/okf@0.2.0-beta.2 @astrojs/markdown-remark@7.4.0
 ```
 

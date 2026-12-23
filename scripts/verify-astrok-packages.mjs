@@ -139,6 +139,14 @@ try {
     consumer,
   );
   await run('npm', ['ci', '--no-audit', '--no-fund', ...offline], consumer);
+  const installed = JSON.parse(await readFile(path.join(consumer, 'package-lock.json'), 'utf8'));
+  const parsers = Object.entries(installed.packages).filter(([key]) =>
+    key.endsWith('node_modules/parse5'),
+  );
+  assert.ok(parsers.length > 0);
+  for (const [key, entry] of parsers) {
+    assert.equal(entry.version, manifest.overrides.parse5, key);
+  }
   // SVGO parses selectors both directly and through css-select. Exercise the installed
   // optimizer as well as checking both resolutions across the css-what major upgrade.
   const local = createRequire(path.join(consumer, 'package.json'));
