@@ -16,7 +16,7 @@
     "@astrokjs/okf": "0.2.0-beta.2",
     "@astrokjs/worker": "0.2.0-beta.2",
     "@solidjs/web": "2.0.5",
-    "astro": "7.4.13",
+    "astro": "7.5.2",
     "solid-js": "2.0.5",
     "zod": "4.6.7",
     "@astrokjs/semantic": "0.1.0-beta.1",
