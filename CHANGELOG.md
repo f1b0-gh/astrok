@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.0-beta.2
+
+- **Breaking change.** Mark executable tables with `atka-table`. The workspace editor ignores
+  `lo-spec-table`. Worker integrations can use `isAtkaTable` from `@astrokjs/worker/spec`.
+- Generate a new web report with the Atka host and review it with `@astrokjs/testing/examples`. Only
+  `atka-native/1` reports can issue receipts. Existing `lo-spec-native/1` receipts are stale. Rerun
+  the examples and keep their original reports private.
+- Update the eight core packages together. The semantic reader keeps its independent version.
+
 ## @astrokjs/semantic 0.1.0-beta.1 — 2026-12-21
 
 - Read approved editions from JSON or compile them from annotated OKF Markdown with Node 26.
