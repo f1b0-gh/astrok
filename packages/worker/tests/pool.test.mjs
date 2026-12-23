@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import * as fc from 'fast-check';
 import { createWorkerPool, taskHandler } from '@astrokjs/worker';
 import { knowledgeHandler } from '@astrokjs/worker/knowledge';
-import { inspectTables } from '@astrokjs/worker/spec';
+import { inspectTables, isAtkaTable } from '@astrokjs/worker/spec';
 import { setTimeout as delay } from 'node:timers/promises';
 
 const text = (v) => typeof v === 'string';
@@ -252,4 +252,10 @@ test('incremental links match a fresh directed graph after replacements, deletio
     ),
     { seed: 5071, numRuns: 100 },
   );
+});
+
+test('only Atka table markers select example tables', () => {
+  assert.equal(isAtkaTable('atka-table'), true);
+  for (const name of ['lo-spec-table', 'atka', 'atka-table-extra', '', null, undefined])
+    assert.equal(isAtkaTable(name), false);
 });

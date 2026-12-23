@@ -1,4 +1,6 @@
-/** A small web-only lo-spec bundle. Keys are reviewed logical filenames, never paths to read. */
+export declare const ATKA_NATIVE_PROFILE: 'atka-native/1';
+
+/** A small web-only Atka bundle. Keys are reviewed logical filenames, never paths to read. */
 export interface WebReview {
   lock: unknown;
   documents: Record<string, string>;
@@ -17,7 +19,7 @@ export interface WebReview {
   }[];
 }
 export interface WebReceipt {
-  profile: 'lo-spec-native/1';
+  profile: typeof ATKA_NATIVE_PROFILE;
   spec: string;
   bindings: string;
   cases: { id: string; line: number; binding: string; artifact: string; digest: string }[];

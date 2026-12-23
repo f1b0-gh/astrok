@@ -137,10 +137,12 @@ navigation to outdated text. It checks the returned ranges before updating butto
 plain text in place. Closing the outline releases the rendered rows. Closing the page disposes the
 pool. The ordinary preview and publication continue to use their existing Markdown processors.
 
-The Node-only `@astrokjs/testing/examples` entry checks native lo-spec reports against a reviewed
-web bundle. Each application supplies its accepted cases and exact input bytes. Only the case
-identifiers, source lines and fingerprints are retained for rendering. The native CLI owns baseline
-acceptance and execution. This path does not produce formal proofs.
+The Node-only `@astrokjs/testing/examples` entry checks native Atka reports against a reviewed web
+bundle. Each application supplies its accepted cases and exact input bytes. Only the case
+identifiers, source lines and fingerprints are retained for rendering. Atka defines the baseline.
+Promise's `atka-promise` host checks it and runs the web adapter. Only `atka-native/1` reports and
+receipts qualify. Regenerate earlier receipts by running the reviewed examples again. The editor
+recognizes only `atka-table` as an executable table marker.
 
 ## Semantic reader
 

@@ -1,14 +1,14 @@
 import { createHash } from 'node:crypto';
 import { isDeepStrictEqual as same } from 'node:util';
 
-const profile = 'lo-spec-native/1';
+export const ATKA_NATIVE_PROFILE = 'atka-native/1';
 const hash = (bytes) => createHash('sha256').update(bytes).digest('hex');
 function check(ok, where) {
-  if (!ok) throw Error('lo-spec evidence mismatch at ' + where);
+  if (!ok) throw Error('Atka evidence mismatch at ' + where);
 }
 
 // The portable subset used here has ASCII field names and JSON values with
-// safe integer numbers. Match lo-spec's sorted, compact encoding for those values.
+// safe integer numbers. Match Atka's sorted, compact encoding for those values.
 function canonical(value) {
   if (Array.isArray(value)) return '[' + value.map(canonical).join(',') + ']';
   if (value !== null && typeof value === 'object') {
@@ -89,12 +89,17 @@ export function reviewWebExamples({ lock, documents, declarations, files, cases 
     return { id, line, binding, artifact, digest: pin };
   });
   check(same(lock.coverage, coverage), 'case coverage');
-  const receipt = { profile, spec, bindings: lock.bindings_digest, cases: rows };
+  const receipt = {
+    profile: ATKA_NATIVE_PROFILE,
+    spec,
+    bindings: lock.bindings_digest,
+    cases: rows,
+  };
   return {
     accept(report) {
       check(
         report?.format === 1 &&
-          report.verifier_profile === profile &&
+          report.verifier_profile === ATKA_NATIVE_PROFILE &&
           report.target === 'web' &&
           report.status === 'passed' &&
           report.spec_digest === spec &&

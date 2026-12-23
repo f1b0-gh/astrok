@@ -9,17 +9,17 @@ description: Run the examples or install Astrok in your own Astro project.
 Astrok combines static Astro pages, optional Solid interactions and Markdown sources that an agent
 can read directly. Try the included examples or install the npm beta in an existing Astro project.
 
-The [0.2.0-beta.1 source tag](https://github.com/f1b0-gh/astrok/tree/v0.2.0-beta.1) contains the
+The [0.2.0-beta.2 source tag](https://github.com/f1b0-gh/astrok/tree/v0.2.0-beta.2) contains the
 matching examples. The npm version record for each package includes its tarball URL and SHA-512
-integrity. [Astro integration](https://registry.npmjs.org/@astrokjs/astro/0.2.0-beta.1) ·
-[OKF compiler](https://registry.npmjs.org/@astrokjs/okf/0.2.0-beta.1)
+integrity. [Astro integration](https://registry.npmjs.org/@astrokjs/astro/0.2.0-beta.2) ·
+[OKF compiler](https://registry.npmjs.org/@astrokjs/okf/0.2.0-beta.2)
 
 ## Run the workspace
 
 Use Node 26 to run the example. The published packages also support Node 24.
 
 ```sh
-git clone --branch v0.2.0-beta.1 https://github.com/f1b0-gh/astrok.git
+git clone --branch v0.2.0-beta.2 https://github.com/f1b0-gh/astrok.git
 cd astrok
 npm ci
 npm run dev
@@ -48,21 +48,21 @@ those source files, not in the generated pages.
 
 ## Use it in your Astro project
 
-Use Node 26. Set the override in the root of your npm project. Both SVGO and its dependency
-`css-select` request the older parser. Run `npm ls css-what` after installation to confirm that both
-resolve to 8.1.0.
+Use Node 26. Set both overrides at the root of your npm project so they cover the SVG optimizer and
+Markdown dependencies. Run `npm ls css-what parse5` after installation to confirm that every copy of
+`css-what` resolves to 8.1.0 and every copy of `parse5` resolves to 8.1.1.
 
 ```sh
-npm pkg set overrides.css-what=8.1.0
+npm pkg set overrides.css-what=8.1.0 overrides.parse5=8.1.1
 npm install --save-exact astro@7.4.13 @astrojs/markdown-remark@7.4.0 \
-  @astrokjs/astro@0.2.0-beta.1 @astrokjs/okf@0.2.0-beta.1
+  @astrokjs/astro@0.2.0-beta.2 @astrokjs/okf@0.2.0-beta.2
 ```
 
 These exact versions reproduce the tested setup. The `next` tag tracks the current beta; Astrok
 accepts compatible Astro `^7.4.13` updates. The setup below uses plain Astro. For Starlight, install
 `@astrojs/starlight@0.43.3` and use the
-[Astro config](https://github.com/f1b0-gh/astrok/blob/v0.2.0-beta.1/astro.config.mjs) and
-[collection config](https://github.com/f1b0-gh/astrok/blob/v0.2.0-beta.1/src/content.config.ts) as
+[Astro config](https://github.com/f1b0-gh/astrok/blob/v0.2.0-beta.2/astro.config.mjs) and
+[collection config](https://github.com/f1b0-gh/astrok/blob/v0.2.0-beta.2/src/content.config.ts) as
 references.
 
 Create `knowledge/first-page.md`:
@@ -141,13 +141,13 @@ supply `/`. The earlier example also links to `index.md`, so create `knowledge/i
 `# Home` and a list item `- [First page](first-page.md)` before building.
 
 Astrok writes only to generated folders it owns and refuses to overwrite anything else. The
-[workspace example](https://github.com/f1b0-gh/astrok/tree/v0.2.0-beta.1/examples/workspace) adds a
+[workspace example](https://github.com/f1b0-gh/astrok/tree/v0.2.0-beta.2/examples/workspace) adds a
 layout and links to the original Markdown.
 
 ## Add help to an interactive application
 
 You can use a single article for a guide and a help panel. The
-[knowledge compiler](https://github.com/f1b0-gh/astrok/tree/v0.2.0-beta.1/packages/okf) renders the
+[knowledge compiler](https://github.com/f1b0-gh/astrok/tree/v0.2.0-beta.2/packages/okf) renders the
 full article with `await article.render()`. Pass a section ID to reuse the explanation beside a
 control, for example `await article.render({ section: 'saving', heading: false })`. Publish only
 material that every visitor may read. The original source is downloadable.
@@ -155,17 +155,21 @@ material that every visitor may read. The original source is downloadable.
 ### Check an example before showing a result
 
 Suppose the help panel says that retrying a save after a lost reply records one revision. Give the
-example a stable ID and record the expected revision in the article. Run a trusted lo-spec binding
-in a fresh browser session. Give the binding only the inputs. Read the actual revision from the
-application and let lo-spec compare it with the expectation.
+example a stable ID and record the expected revision in the article. Run a trusted Atka binding in a
+fresh browser session. Give the binding only the inputs. Read the actual revision from the
+application and let Atka compare it with the expectation.
+
+Use `atka-table` for executable table fences. Run the reviewed examples again after migrating. The
+checker accepts only `atka-native/1` reports and receipts. Keep the report and browser traces
+private.
 
 Install the optional report checker alongside your build dependencies.
 
 ```sh
-npm install --save-dev --save-exact @astrokjs/testing@0.2.0-beta.1
+npm install --save-dev --save-exact @astrokjs/testing@0.2.0-beta.2
 ```
 
-Use the [Testing package](https://github.com/f1b0-gh/astrok/tree/v0.2.0-beta.1/packages/testing) on
+Use the [Testing package](https://github.com/f1b0-gh/astrok/tree/v0.2.0-beta.2/packages/testing) on
 the build machine. Its `@astrokjs/testing/examples` entry checks the native web report against the
 reviewed baseline, Markdown, binding and implementation inputs. Save the returned receipt and keep
 traces private. Recheck the receipt on every build. When a file changes or a case goes missing,

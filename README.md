@@ -8,8 +8,8 @@ interactions. Packages use the `@astrokjs` scope.
 
 [**See the live demo →**](https://f1b0-gh.github.io/astrok/)
 
-**Astrok 0.2.0-beta.1.** Keep all eight packages on the same version. See the
-[tagged source](https://github.com/f1b0-gh/astrok/tree/v0.2.0-beta.1), [changes](CHANGELOG.md) and
+**Astrok 0.2.0-beta.2.** Keep all eight packages on the same version. See the
+[tagged source](https://github.com/f1b0-gh/astrok/tree/v0.2.0-beta.2), [changes](CHANGELOG.md) and
 [package integrity records](RELEASES.md).
 
 ## Build an application with a verifiable guide
@@ -25,7 +25,7 @@ updated outline to select it.
   [runtime](packages/runtime/README.md) and choose which public content can be
   [saved offline](packages/pwa/README.md).
 - [Verify an example](packages/testing/README.md#executable-documentation) against a real
-  application with lo-spec. Astrok checks the report and returns a small receipt. A change to a
+  application with Atka. Astrok checks the report and returns a small receipt. A change to a
   reviewed input invalidates the result. The application decides how to present the evidence.
 
 ## What you get from one Markdown file
@@ -71,7 +71,7 @@ have their own rules. Frontmatter stays in the source and is hidden on rendered 
 You need Node 26.
 
 ```sh
-git clone --branch v0.2.0-beta.1 https://github.com/f1b0-gh/astrok.git
+git clone --branch v0.2.0-beta.2 https://github.com/f1b0-gh/astrok.git
 cd astrok
 npm ci
 npm run dev
@@ -87,12 +87,12 @@ Open <http://127.0.0.1:4341/workspace/> for guides and interactive demos.
 
 ## Use it in your Astro project
 
-Use Node 26 and a compatible Astro 7 project. Set the override at the root of your npm project so it
-also covers Astro's SVG optimizer.
+Use Node 26 and a compatible Astro 7 project. Set both overrides at the project root to cover the
+SVG optimizer and Markdown dependencies.
 
 ```sh
-npm pkg set overrides.css-what=8.1.0
-npm install --save-exact @astrokjs/astro@0.2.0-beta.1 @astrokjs/okf@0.2.0-beta.1 @astrojs/markdown-remark@7.4.0
+npm pkg set overrides.css-what=8.1.0 overrides.parse5=8.1.1
+npm install --save-exact @astrokjs/astro@0.2.0-beta.2 @astrokjs/okf@0.2.0-beta.2 @astrojs/markdown-remark@7.4.0
 ```
 
 Follow the [installation guide](knowledge/getting-started.md#use-it-in-your-astro-project) for the
@@ -101,7 +101,7 @@ Astro configuration and required plain-page route.
 To check browser examples at build time, install the optional testing package.
 
 ```sh
-npm install --save-dev --save-exact @astrokjs/testing@0.2.0-beta.1
+npm install --save-dev --save-exact @astrokjs/testing@0.2.0-beta.2
 ```
 
 ### Optional interactions
@@ -145,16 +145,16 @@ Both examples include a `/docs/` deployment base; use your site's actual base in
 
 ## Packages
 
-| Package                                         | Use it to                                                     |
-| ----------------------------------------------- | ------------------------------------------------------------- |
-| [@astrokjs/astro][astro-pkg]                    | Astro integration and Solid 2 rendering                       |
-| [@astrokjs/okf][okf-pkg]                        | Markdown bundles, sources and optional indexes                |
-| [@astrokjs/runtime][runtime-pkg]                | Shared state, requests and streaming updates                  |
-| [@astrokjs/theme][theme-pkg]                    | Shared styles, design tokens and logos                        |
-| [@astrokjs/worker](packages/worker/README.md)   | Optional background computation and search                    |
-| [@astrokjs/pwa](packages/pwa/README.md)         | Opt-in offline publication and service worker registration    |
-| [@astrokjs/syntax](packages/syntax/README.md)   | Reviewed Rust source links and incremental Markdown outlines  |
-| [@astrokjs/testing](packages/testing/README.md) | Interaction tests, claim inventories and lo-spec web receipts |
+| Package                                         | Use it to                                                    |
+| ----------------------------------------------- | ------------------------------------------------------------ |
+| [@astrokjs/astro][astro-pkg]                    | Astro integration and Solid 2 rendering                      |
+| [@astrokjs/okf][okf-pkg]                        | Markdown bundles, sources and optional indexes               |
+| [@astrokjs/runtime][runtime-pkg]                | Shared state, requests and streaming updates                 |
+| [@astrokjs/theme][theme-pkg]                    | Shared styles, design tokens and logos                       |
+| [@astrokjs/worker](packages/worker/README.md)   | Optional background computation and search                   |
+| [@astrokjs/pwa](packages/pwa/README.md)         | Opt-in offline publication and service worker registration   |
+| [@astrokjs/syntax](packages/syntax/README.md)   | Reviewed Rust source links and incremental Markdown outlines |
+| [@astrokjs/testing](packages/testing/README.md) | Interaction tests, claim inventories and Atka web receipts   |
 
 [astro-pkg]: packages/astro/README.md
 [okf-pkg]: packages/okf/README.md

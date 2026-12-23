@@ -1,6 +1,6 @@
 {
   "name": "astrok",
-  "version": "0.2.0-beta.1",
+  "version": "0.2.0-beta.2",
   "private": true,
   "type": "module",
   "description": "Astro, Solid 2 and OKF framework with optional trusted hypermedia",
@@ -46,9 +46,9 @@
   },
   "dependencies": {
     "@astrojs/starlight": "0.43.3",
-    "@astrokjs/astro": "0.2.0-beta.1",
-    "@astrokjs/okf": "0.2.0-beta.1",
-    "@astrokjs/theme": "0.2.0-beta.1",
+    "@astrokjs/astro": "0.2.0-beta.2",
+    "@astrokjs/okf": "0.2.0-beta.2",
+    "@astrokjs/theme": "0.2.0-beta.2",
     "astro": "7.4.13"
   },
   "engines": {
@@ -71,6 +71,7 @@
   ],
   "license": "MIT OR Apache-2.0",
   "overrides": {
-    "css-what": "8.1.0"
+    "css-what": "8.1.0",
+    "parse5": "8.1.1"
   }
 }

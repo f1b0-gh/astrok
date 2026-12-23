@@ -23,11 +23,14 @@ output directory outside public files. See [Build and test](../../BUILDING.md) f
 
 ## Executable documentation
 
-Use the Node entry `@astrokjs/testing/examples` to validate a trusted native lo-spec web report.
-This initial profile covers a web-only bundle with no domain contract. Use ASCII JSON keys, safe
-integer numbers, exact Markdown strings and reviewed implementation bytes. Include any external
-application inputs in a fingerprint file declared in the binding. Keep paths and execution under
-application control.
+Generate an `atka-native/1` web report with Promise's `atka-promise` host. The Node entry
+`@astrokjs/testing/examples` rejects other profiles and treats their receipts as stale. Rerun
+verification to replace a stale receipt.
+
+Compare the exact OKF 0.3 document bytes and review the lock after a source edit. This initial
+profile covers a web-only bundle with no domain contract. Use ASCII JSON keys, safe integer numbers,
+exact Markdown strings and reviewed implementation bytes. Include any external application inputs in
+a fingerprint file declared in the binding. Keep paths and execution under application control.
 
 ```js
 import { reviewWebExamples } from '@astrokjs/testing/examples';
