@@ -23,8 +23,8 @@ published at `publicDir/okf/topic.md`.
 
 ## Publication options
 
-These changes are unreleased. The published 0.2.0-beta.2 copies drafts and all non-hidden assets and
-checks Markdown links and images only. Keep private material out of the bundle in all versions.
+These options are new in 0.2.0-beta.3. Version 0.2.0-beta.2 copies drafts and all non-hidden assets
+and checks Markdown links and images only. Keep private material out of the bundle in all versions.
 
 `readBundle(root)` still reads the complete bundle. The site helpers and Astro integration apply the
 following publication settings. Share them between the integration and any plain Astro route that
