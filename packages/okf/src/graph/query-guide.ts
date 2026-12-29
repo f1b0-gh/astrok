@@ -2,13 +2,13 @@ import { OKF_SPEC } from './version.ts';
 import { GRAPH_MODEL } from './model.ts';
 
 /** Compact entry point. Detailed query mechanics are fetched only when needed. */
-export function queryGuide({ sqlite = false } = {}): string {
+export function queryGuide({ sqlite = false, hasIndex = true } = {}): string {
   return `# OKF Knowledge Docs
 
 > Content is OKF ${OKF_SPEC.version}: canonical Markdown with YAML frontmatter.
 > Graph semantics use the project extension ${GRAPH_MODEL}, independently versioned from OKF.
 
-Start with the source index; use the manifest if an index is absent. Read relevant
+Start with the ${hasIndex ? 'source index' : 'source manifest'}. Read relevant
 sections, then follow Markdown links and graph_relations targets. Resolve relative
 targets against their source file; a leading / means the bundle root at /okf/.
 Direct navigation requires only HTTP access, not SQL or code execution.
@@ -24,8 +24,7 @@ Compare source_hash when combining indexes from different downloads.
 
 ## Start here
 
-- [Source index](/okf/index.md): Browse canonical documents.
-- [Source manifest](/okf/manifest.json): Find document URLs, metadata and links.
+${hasIndex ? '- [Source index](/okf/index.md): Browse canonical documents.\n' : ''}- [Source manifest](/okf/manifest.json): Find document URLs, metadata and links.
 - [Graph query reference](/graph/query-guide.md): Relation semantics, versions, TypeScript/CLI examples, limits and citations.
 
 ## Optional

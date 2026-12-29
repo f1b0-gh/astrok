@@ -1,10 +1,12 @@
 ---
+import { appRoutes } from '../publication.mjs';
 import { compileKnowledge } from '@astrokjs/okf/site';
 import { createMarkdownProcessor } from '@astrojs/markdown-remark';
 import Layout from '../layouts/Layout.astro';
 const markdown = await createMarkdownProcessor();
 const base = import.meta.env.BASE_URL;
 const articles = await compileKnowledge({
+  appRoutes,
   base,
   render: async (source) => (await markdown.render(source)).code,
 });

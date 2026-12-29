@@ -634,3 +634,58 @@ test('disposal aborts a pending transport, settles waiters and ignores a late re
   gate.resolve({ status: 'accepted', value: 42 });
   assert.equal((await queue.retry('a')).status, 'disposed');
 });
+
+test('reconciliation releases only the confirmed request and cancels its dependent edits', async () => {
+  let ids = 0;
+  const sends: string[] = [];
+  const queue = createCommandQueue<string, string, string>({
+    makeRequestId: () => String(++ids),
+    encode: (edit, id) => id + edit,
+    transport: async (_, bytes) => {
+      const value = new TextDecoder().decode(bytes);
+      sends.push(value);
+      if (value.endsWith('lost')) throw new Error('timeout');
+      return { status: 'accepted', value };
+    },
+  });
+  const first = queue.submit('a', 'lost');
+  const dependent = queue.submit('a', 'dependent');
+  await queue.submit('b', 'lost');
+  assert.equal((await first).status, 'uncertain');
+  assert.equal(await queue.reconcile('a', () => false), false);
+  await assert.rejects(
+    queue.reconcile('a', () => {
+      throw new Error('offline');
+    }),
+    /offline/,
+  );
+  assert.equal(queue.paused('a'), true);
+  const check = Promise.withResolvers<boolean>();
+  const result = queue.reconcile('a', (id) => {
+    assert.equal(id, '1');
+    return check.promise;
+  });
+  await assert.rejects(queue.retry('a'), /reconcil/i);
+  await assert.rejects(
+    queue.reconcile('a', () => true),
+    /reconcil/i,
+  );
+  await assert.rejects(queue.submit('a', 'too early'), /retry/);
+  check.resolve(true);
+  assert.equal(await result, true);
+  assert.equal((await dependent).status, 'cancelled');
+  assert.equal(queue.paused('b'), true);
+  assert.equal((await queue.submit('a', 'fresh')).status, 'accepted');
+  assert.deepEqual(sends, ['1lost', '3lost', '4fresh']);
+  const late = Promise.withResolvers<boolean>();
+  let signal: AbortSignal | undefined;
+  const pending = queue.reconcile('b', (id, s) => {
+    assert.equal(id, '3');
+    signal = s;
+    return late.promise;
+  });
+  queue.dispose();
+  assert.ok(signal?.aborted);
+  assert.equal(await pending, false);
+  late.resolve(true);
+});

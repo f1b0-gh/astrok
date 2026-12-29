@@ -3,7 +3,7 @@ import { GRAPH_MODEL } from './model.ts';
 import { JSON_SCHEMA_VERSION } from './snapshot.ts';
 
 /** Navigation/query instructions only. Never embed corpus summaries here. */
-export function queryReference({ sqlite = false } = {}): string {
+export function queryReference({ sqlite = false, hasIndex = true } = {}): string {
   return `# Querying the OKF knowledge graph
 
 Content is OKF (Open Knowledge Format): canonical Markdown with YAML frontmatter.
@@ -16,9 +16,8 @@ independent of OKF and of the derived JSON schema (version ${JSON_SCHEMA_VERSION
 
 ## Navigate directly with HTTP fetches
 
-Start at /okf/index.md. Follow its directory listings and concept links, reading
-only the documents needed. /okf/manifest.json enumerates published documents,
-canonical URLs and metadata; it also supports bundles without an index.md.
+Start at ${hasIndex ? '/okf/index.md' : '/okf/manifest.json'}. Follow links to the documents you need.
+The manifest at /okf/manifest.json lists published documents, canonical URLs and metadata.
 Concept IDs are bundle paths without .md. Fetch /okf/<source_path>, encoding
 individual path segments. Resolve a leading / in an OKF link relative to the
 bundle root /okf/, not the website root. Resolve other links against their source

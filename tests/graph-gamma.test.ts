@@ -149,6 +149,7 @@ test('JSON publication and default CLI work with SQLite imports forbidden and re
   const { execFile } = await import('node:child_process');
   const exec = promisify(execFile);
   const { root } = await fixture(t, {
+    'index.md': '# Home\n- [A](a.md)\n',
     'a.md': doc(
       'thing',
       'graph_relations:\n  - {target: b.md, relation: resembles, family: similar}\n',

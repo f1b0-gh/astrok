@@ -203,6 +203,17 @@ reconcile. Dispose on teardown to abort active requests and settle waiters. Disp
 server commit. The queue keeps no persistent state and the host must deduplicate receipts. See the
 workspace practice editor for a lost-response example.
 
+### Reconcile one paused scope (unreleased)
+
+When a retry is inappropriate, call `await queue.reconcile(scope, confirm)`. The queue passes the
+original request ID and an abort signal to `confirm`. Look up that request on the server and refresh
+the local revision. Return `true` only after resolving the outcome. The queue then cancels dependent
+edits and reopens that scope without sending the write again. Other scopes keep running.
+
+A `false` result or a thrown error leaves the scope paused. Errors propagate to the caller.
+Concurrent retries and additional checks for that scope are rejected. Disposal aborts a pending
+check and resolves reconciliation to `false`.
+
 ## Mobile controls
 
 Import the optional DOM helpers from `@astrokjs/runtime/mobile` in an interactive island. Pass one

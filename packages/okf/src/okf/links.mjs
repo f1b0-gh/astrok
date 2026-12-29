@@ -5,8 +5,8 @@ export function pageUrl(file) {
   const id = file.replace(/\.md$/, '').replace(/(^|\/)index$/, '');
   return '/' + id.split('/').filter(Boolean).map(encodeURIComponent).join('/') + (id ? '/' : '');
 }
-/** @param {string} href @param {string} sourcePath @param {Map<string, Pick<import('../types.js').Document, 'id' | 'headings'>>} documents @param {Map<string, Uint8Array>} assets @returns {import('../types.js').ResolvedLink} */
-export function resolveLink(href, sourcePath, documents, assets) {
+/** @param {string} href @param {string} sourcePath @param {Map<string, Pick<import('../types.js').Document, 'id' | 'headings'>>} documents @param {Map<string, Uint8Array>} assets @param {ReadonlySet<string>} [appRoutes] @returns {import('../types.js').ResolvedLink} */
+export function resolveLink(href, sourcePath, documents, assets, appRoutes) {
   if (/[\x00-\x20\x7f]/.test(href)) return { url: href, warning: 'invalid URL characters' };
   if (/^(?:[a-z][a-z\d+.-]*:|\/\/)/i.test(href)) return { url: href, external: true };
   const match = href.match(/^([^?#]*)(\?[^#]*)?(#.*)?$/);
@@ -60,6 +60,7 @@ export function resolveLink(href, sourcePath, documents, assets) {
       targetPath,
       url: '/okf/' + targetPath.split('/').map(encodeURIComponent).join('/') + query + hash,
     };
+  if (appRoutes?.has(rawPath)) return { url: href, appRoute: true };
   return {
     targetPath,
     url: targetPath.endsWith('.md') ? pageUrl(targetPath) + query + hash : href,

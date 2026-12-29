@@ -165,7 +165,7 @@ try {
     path.join(consumer, 'contracts.ts'),
     `import {parseSource, readMetadata} from '@astrokjs/okf';
 import {okfIntegration} from '@astrokjs/astro';
-okfIntegration({strictLinks: true});
+okfIntegration({strictLinks: true, appRoutes: ['/editor/'], includeDrafts: false, includeAsset: path => path.endsWith('.png')});
 okfIntegration({strictLinks: false});
 // @ts-expect-error strictLinks accepts booleans only.
 okfIntegration({strictLinks: 'false'});
@@ -196,7 +196,7 @@ singleEffect(0,1,1);
 const articles=compileKnowledge({render:markdown=>markdown,policy:bundle=>bundle.assets.size===0});
 okfIntegration({policy:bundle=>Boolean(bundle.documents.length),search:true,deployment:true});
 const writes=createCommandQueue<string,{revision:number},string>({makeRequestId:()=>crypto.randomUUID(),encode:(input,id)=>JSON.stringify({input,id}),transport:async()=>({status:'accepted',value:'saved'})});
-const strictSite = loadSite({root: 'knowledge', strictLinks: true});
+const strictSite = loadSite({root: 'knowledge', strictLinks: true, appRoutes: ['/editor/']});
 const warningSite = generateSite({root: 'knowledge', strictLinks: false});
 // @ts-expect-error strictLinks accepts booleans only.
 loadSite({strictLinks: 'true'});

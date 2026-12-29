@@ -50,7 +50,8 @@ test('clean installation builds canonical routes and refreshes source edits in d
       '---\ntype: Future Kind\ncustom: {untouched: true}\n---\n## A heading\n[Home](/index.md)\n',
     'nested/index.md': '# Nested\n- [Guide](/Guide%20One.md#a-heading)\n',
     'index/index.md': '# Index Directory\n- [Guide](/Guide%20One.md)\n',
-    '_topic.md': '---\ntype: Future Kind\n---\nUnderscore concept.\n',
+    '_topic.md':
+      '---\ntype: Future Kind\n---\nUnderscore concept.\n\n:::note[Custom title]\nAside text.\n:::\n',
   };
   for (const [file, text] of Object.entries(files))
     await writeFile(path.join(root, 'knowledge', file), text);
@@ -73,6 +74,8 @@ test('clean installation builds canonical routes and refreshes source edits in d
     );
   }
   const nested = await readFile(path.join(root, 'dist/nested/index.html'), 'utf8');
+  const topic = await readFile(path.join(root, 'dist/_topic/index.html'), 'utf8');
+  assert.match(topic, /starlight-aside--note[^]*?Custom title[^]*?Aside text\./);
   assert.match(nested, /href="\/Guide%20One\/#a-heading"/);
 
   let output = '';

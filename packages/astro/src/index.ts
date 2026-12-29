@@ -5,6 +5,7 @@ import { z } from 'zod';
 import {
   type PublicationPolicy as SitePolicy,
   generateSite,
+  isAppRoute,
   normalizeBase,
   assertOwnedDirectory,
   assertDisjointDirectories,
@@ -28,6 +29,13 @@ export const okfOptionsSchema = z.strictObject({
     }, 'Expected an absolute URL path without traversal')
     .optional(),
   policy: z.custom<PublicationPolicy>((value) => typeof value === 'function').optional(),
+  includeDrafts: z.boolean().default(false),
+  includeAsset: z
+    .custom<(path: string) => boolean>((value) => typeof value === 'function')
+    .optional(),
+  appRoutes: z
+    .array(z.string().refine(isAppRoute, 'Expected an absolute app pathname'))
+    .default([]),
   search: z.boolean().default(false),
   deployment: z.boolean().default(false),
   graph: z.boolean().default(false),
@@ -118,6 +126,9 @@ export function okfIntegration(options: OkfOptions = {}): AstroIntegration {
             presentation: parsed.presentation,
             strictLinks: parsed.strictLinks,
             search: parsed.search,
+            includeDrafts: parsed.includeDrafts,
+            appRoutes: parsed.appRoutes,
+            ...(parsed.includeAsset ? { includeAsset: parsed.includeAsset } : {}),
             ...(parsed.policy ? { policy: parsed.policy } : {}),
           });
           if (parsed.graph) {

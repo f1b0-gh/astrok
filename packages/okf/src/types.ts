@@ -7,6 +7,7 @@ export interface SourceLink {
 }
 export interface ResolvedLink {
   url: string;
+  appRoute?: boolean;
   external?: boolean;
   target?: string;
   targetPath?: string;
@@ -38,10 +39,18 @@ export interface SiteDocument extends Document {
 }
 /** Throw with a source-specific diagnostic to reject publication. */
 export type PublicationPolicy = (bundle: Bundle) => void | boolean | Promise<void | boolean>;
-export interface SiteOptions {
-  policy?: PublicationPolicy;
-  search?: boolean;
+export interface PublicationOptions {
   root?: string;
+  /** Publish documents marked status: draft. Defaults to false. */
+  includeDrafts?: boolean;
+  /** Replace the image allowlist with a predicate on bundle-relative paths. */
+  includeAsset?: (path: string) => boolean;
+  /** Exact application pathnames before adding the deployment base. */
+  appRoutes?: readonly string[];
+  policy?: PublicationPolicy;
+}
+export interface SiteOptions extends PublicationOptions {
+  search?: boolean;
   base?: string;
   /** Reject link diagnostics before publication; defaults to false in low-level helpers. */
   strictLinks?: boolean;
