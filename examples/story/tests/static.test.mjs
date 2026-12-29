@@ -28,7 +28,7 @@ async function verifyPages(out, files, base) {
       assert.ok(next <= level + 1);
       level = next;
     }
-    assert.equal(tags.filter((n) => n.tagName === 'h1').length, 1);
+    assert.equal(tags.filter((n) => n.tagName === 'h1').length, 1, path);
   }
   for (const [path, tags] of pages) {
     for (const tag of tags.filter((n) => n.tagName === 'a')) {
@@ -69,11 +69,12 @@ test('static_reader_answers_six_questions', async (t) => {
     await verifyPages(out, files, base);
     for (const [index, cut] of cuts.entries()) {
       const prefix = cuts.length === 1 ? '' : index === 0 ? 'before' : 'after';
-      const name = caseId === 'ferry' ? 'accounts.md' : 'review.md';
-      assert.deepEqual(
-        await readFile(join(out, prefix, 'okf', name)),
-        await readFile(join(import.meta.dirname, '../fixtures', caseId, cut, 'knowledge', name)),
-      );
+      const article = caseId === 'ferry' ? 'accounts.md' : 'review.md';
+      for (const name of ['index.md', article])
+        assert.deepEqual(
+          await readFile(join(out, prefix, 'okf', name)),
+          await readFile(join(import.meta.dirname, '../fixtures', caseId, cut, 'knowledge', name)),
+        );
     }
     const html = await readFile(join(out, 'index.html'), 'utf8');
     if (cuts[0] === 'r1' && cuts.length === 2) {

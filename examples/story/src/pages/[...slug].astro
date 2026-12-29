@@ -1,6 +1,6 @@
 ---
 import { createMarkdownProcessor } from '@astrojs/markdown-remark';
-import { loadSite } from '@astrokjs/okf/site';
+import { compileKnowledge } from '@astrokjs/okf/site';
 import story from 'virtual:approved-story';
 import Timeline from 'story:timeline';
 import Report from '../components/Report.astro';
@@ -23,12 +23,15 @@ export async function getStaticPaths() {
   if (reader.delta)
     routes.push({ params: { slug: undefined }, props: { title: reader.views[0]!.title } });
   for (const view of reader.views) {
-    const site = await loadSite(siteOptions(view));
-    for (const doc of site.documents) {
+    const documents = await compileKnowledge({
+      ...siteOptions(view),
+      render: async (source) => (await markdown.render(source)).code,
+    });
+    for (const doc of documents.values()) {
       const slug =
         decodeURIComponent(doc.url.slice(reader.base.length).replace(/\/$/, '')) || undefined;
-      const body = doc.path === 'index.md' ? doc.body.replace(/^# [^\n]+\n/, '') : doc.body;
-      const html = (await markdown.render(body)).code;
+      // The report layout supplies the title. Source pages keep their own heading.
+      const html = await doc.render({ heading: doc.path !== 'index.md' });
       routes.push({
         params: { slug },
         props: { title: doc.title, view, html, sourceUrl: doc.sourceUrl },
