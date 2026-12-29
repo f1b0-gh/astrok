@@ -23,6 +23,18 @@ marker copies in `okf/` and the enabled `graph/` publication are removed. The pe
 signature retains `@astrok/okf` as its format identifier so existing generated directories remain
 usable after the npm scope changes to `@astrokjs`. It is not a package import.
 
+`readBundle` resolves the entire source tree. `readPublication` validates a detached snapshot with
+the optional policy, excludes `status: draft` unless `includeDrafts` is set, and selects images by
+extension unless `includeAsset` supplies a predicate. It then resolves links against the selected
+files. Astro uses this snapshot for pages, raw exports, the manifest, search and graph outputs.
+Direct `publishIndex` calls use the same defaults or accept an explicit snapshot.
+
+The Markdown parser records destination offsets. The generator edits those spans and raw HTML anchor
+and image URLs identified by parse5. Section rendering slices the rewritten source and retains
+reference definitions. The host renderer handles extensions such as Starlight directives. Exact
+`appRoutes` pathnames receive the deployment base without adding graph edges. The host validates
+their existence and fragments.
+
 Site publication supports `strictLinks: true` to reject resolved-link diagnostics before touching
 generated output. The Astro integration enables it by default; `strictLinks: false` restores
 warning-only behavior. Development errors preserve the previous output and recovery reloads the
@@ -100,7 +112,10 @@ signature. Build private state elsewhere.
 
 The runtime separates replaceable reads from scoped FIFO writes. The application supplies the
 encoder, the transport and the public context for choosing articles. Only the server can decide
-authorization, conflicts, durable receipt retention and transactional side effects.
+authorization, conflicts, durable receipt retention and transactional side effects. Unknown delivery
+pauses the scope. A retry sends the original bytes. Alternatively, `reconcile` provides the request
+ID to a host check. Confirmation discards dependent writes and releases just that scope. Failed
+checks preserve the paused write.
 
 The optional runtime mobile entry point owns DOM gestures, sheet focus, dialog return and foreground
 events. Its surface keeps the center in drawing coordinates across viewport changes. Applications

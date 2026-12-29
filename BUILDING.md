@@ -37,10 +37,12 @@ Repository tests and commands import the built package exports. `npm test`, `npm
 including after a fresh `npm ci`.
 
 `npm run validate:okf` checks every maintained bundle in strict link mode, and CI runs it through
-`npm run verify`. For minimum conformance with link warnings only, run
-`node scripts/validate-okf.mjs knowledge` after building packages. Consumer Astro builds also fail
-on invalid internal links by default. Set `strictLinks: false` on `okfIntegration` to retain
-warnings without failing. Strict links are a publishing policy, not an extra OKF schema rule.
+`npm run verify`. The strict validator uses the default publication filters. Repeat
+`--app-route /editor/` with each exact host route used by the bundle. For minimum conformance with
+link warnings on the entire source bundle, run `node scripts/validate-okf.mjs knowledge` after
+building packages. Consumer Astro builds also fail on invalid internal links by default. Set
+`strictLinks: false` on `okfIntegration` to retain warnings without failing. Strict links are a
+publishing policy, not an extra OKF schema rule.
 
 The documentation example opts into the JSON graph. SQLite generation is off by default; use
 `OKF_SQLITE=1 npm run build:docs` or `npm run index:sqlite` to request it. The plain workspace also

@@ -67,9 +67,19 @@ test('integration validates options before mutation and supports plain Astro wit
   const { okfIntegration } = await import('@astrokjs/astro');
   assert.throws(() => okfIntegration({ graph: 'invalid' }), /graph/);
   assert.throws(() => okfIntegration({ mystery: true }), /mystery/);
+  assert.throws(() => okfIntegration({ includeDrafts: 'true' }), /includeDrafts/);
+  assert.throws(() => okfIntegration({ appRoutes: ['//invalid'] }), /appRoutes/);
   const { root, directory } = await fixture(t);
+  await writeFile(
+    path.join(root, 'preview.md'),
+    '---\ntype: Test\nstatus: draft\n---\n[Editor](/editor/) [Download](file.pdf)',
+  );
+  await writeFile(path.join(root, 'file.pdf'), 'data');
   const publicDir = path.join(directory, 'public');
   const integration = okfIntegration({
+    includeDrafts: true,
+    includeAsset: (file) => file.endsWith('.pdf') || file.endsWith('.svg'),
+    appRoutes: ['/editor/'],
     root,
     publicDir,
     presentation: 'plain',
@@ -91,13 +101,19 @@ test('integration validates options before mutation and supports plain Astro wit
   assert.ok(update.vite.plugins.length);
   const manifest = JSON.parse(await readFile(path.join(publicDir, 'okf/manifest.json'), 'utf8'));
   assert.equal(manifest.documents[0].url.startsWith('/portal/'), true);
+  assert.equal(manifest.documents.find((d) => d.id === 'preview').links[0].url, '/portal/editor/');
 });
 
 test('graph publication keeps provenance and base-aware guides without importing SQLite', async (t) => {
   const { publishIndex, KnowledgeGraph } = await import('@astrokjs/okf/graph');
   const { root, directory } = await fixture(t);
   const publicDir = path.join(directory, 'public');
+  await writeFile(
+    path.join(root, 'preview.md'),
+    '---\ntype: Test\nstatus: draft\n---\nPrivate [link](missing.md)',
+  );
   const publication = await publishIndex({ root, publicDir, sqlite: false, base: '/portal/' });
+  assert.doesNotMatch(JSON.stringify(publication.graph), /preview\.md|Private|missing\.md/);
   assert.equal(publication.database, null);
   assert.equal(publication.graph.nodes.find((node) => node.id === 'topic').url, '/portal/topic/');
   const graph = KnowledgeGraph.fromJSON(publication.graph);
@@ -115,8 +131,10 @@ test('graph publication keeps provenance and base-aware guides without importing
   );
   assert.ok(publication.graph.evidence.some((evidence) => evidence.sourcePath === 'topic.md'));
   const guide = await readFile(path.join(publicDir, 'llms.txt'), 'utf8');
-  assert.match(guide, /\]\(\/portal\/okf\/index.md\)/);
+  assert.match(guide, /\]\(\/portal\/okf\/manifest.json\)/);
+  assert.doesNotMatch(guide, /\/okf\/index.md/);
   const reference = await readFile(path.join(publicDir, 'graph/query-guide.md'), 'utf8');
+  assert.doesNotMatch(reference, /\/okf\/index.md/);
   assert.match(reference, /\.generated\/public\/graph\/graph.json/);
   assert.doesNotMatch(reference, /\.generated\/public\/portal\//);
 });

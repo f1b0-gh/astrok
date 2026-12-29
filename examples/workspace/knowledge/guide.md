@@ -21,6 +21,8 @@ The interactive panels need JavaScript and the example service. With a repositor
 `http://127.0.0.1:4338/workspace/`. The development server on port 4341 runs the frontend only. This
 guide remains readable without either service.
 
+[Try editing a private copy](/editor/)
+
 ## Hosted sample
 
 On GitHub Pages, selection, click counts and Solid counters work in the browser. **Load rows**,

@@ -5,7 +5,7 @@ import { publishFiles, assertOutside } from './files.ts';
 import type { Bundle } from './model.ts';
 import { queryGuide } from './query-guide.ts';
 import { pageUrl } from '../okf/links.mjs';
-import { normalizeBase, withBase } from '../site/generate.mjs';
+import { normalizeBase, withBase, readPublication } from '../site/generate.mjs';
 import { queryReference } from './query-reference.ts';
 
 export async function publishIndex({
@@ -27,7 +27,7 @@ export async function publishIndex({
   const sqlGuide = path.join(publicDir, 'graph/sqlite-query.txt');
   for (const output of [json, database, guide, reference, sqlGuide])
     await assertOutside(root, output);
-  const index = bundle ? await KnowledgeGraph.fromBundle(bundle) : await KnowledgeGraph.open(root);
+  const index = await KnowledgeGraph.fromBundle(bundle ?? (await readPublication({ root })));
   const exported = index.export();
   const snapshot = {
     ...exported,
@@ -56,8 +56,9 @@ export async function publishIndex({
     outputs.set(sqlGuide, null);
   }
   outputs.set(json, jsonText);
-  outputs.set(guide, rebase(queryGuide({ sqlite })));
-  outputs.set(reference, rebase(queryReference({ sqlite })));
+  const hasIndex = snapshot.nodes.some((node) => node.sourcePath === 'index.md');
+  outputs.set(guide, rebase(queryGuide({ sqlite, hasIndex })));
+  outputs.set(reference, rebase(queryReference({ sqlite, hasIndex })));
   await publishFiles(outputs);
   return { graph: snapshot, json, database: sqlite ? database : null };
 }

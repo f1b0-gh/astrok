@@ -44,7 +44,12 @@ export function parseSource(source, file) {
           error(`unsupported YAML metadata: ${cause.message}`);
         }
       }
-      body = lines.slice(end + 1).join('\n');
+      let offset = 0;
+      for (let i = 0; i <= end; i++) {
+        const newline = source.indexOf('\n', offset);
+        offset = newline === -1 ? source.length : newline + 1;
+      }
+      body = source.slice(offset);
       bodyLineOffset = end + 1;
     }
   }

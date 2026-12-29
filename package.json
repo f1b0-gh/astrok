@@ -5,7 +5,7 @@
   "type": "module",
   "description": "Astro, Solid 2 and OKF framework with optional trusted hypermedia",
   "scripts": {
-    "validate:okf": "npm run build --workspace @astrokjs/okf && node scripts/validate-okf.mjs knowledge --strict && node scripts/validate-okf.mjs examples/graph/knowledge --strict && node scripts/validate-okf.mjs examples/workspace/knowledge --strict",
+    "validate:okf": "npm run build --workspace @astrokjs/okf && node scripts/validate-okf.mjs knowledge --strict && node scripts/validate-okf.mjs examples/graph/knowledge --strict && node scripts/validate-okf.mjs examples/workspace/knowledge --strict --app-route /editor/",
     "dev": "npm run build:packages && npm run dev --workspace @astrokjs/example-workspace",
     "build": "npm run build:packages && npm run build --workspace @astrokjs/example-workspace",
     "preview": "npm run preview --workspace @astrokjs/example-workspace",

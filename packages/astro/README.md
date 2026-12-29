@@ -44,8 +44,17 @@ build output before deployment.
 environment. Setting `graph: false` skips graph publication. Explicitly choose fresh output paths
 when changing publication policy; no broad caller-directory cleanup occurs.
 
-`strictLinks` defaults to true: invalid internal targets, headings, assets, malformed links and
-paths escaping the bundle fail Astro setup/build before publication, with source paths and lines.
+By default `strictLinks` checks Markdown links and images against published targets and headings. A
+missing target, bad fragment, invalid encoding or path outside the bundle stops the build.
+
+In this checkout (unreleased), checks also cover raw HTML `<a href>` and `<img src>`. Add
+`appRoutes: ['/editor/']` to let Markdown link to that exact Astro path before the deployment base
+is applied. Your app verifies that the page and its fragments exist. Publication skips
+`status: draft` and allows common image extensions by default. Use `includeDrafts: true` for a
+preview and `includeAsset: (path) => path.endsWith('.png')` to publish only PNG assets. Use the same
+settings in any plain Astro route. The published 0.2.0-beta.2 still copies drafts and non-hidden
+assets.
+
 Existing generated output is retained. Set `strictLinks: false` for warning-only link checks. Other
 metadata warnings remain advisory; external URLs are not fetched. During development, invalid source
 edits show an error overlay; fixing the links regenerates output and reloads the page, including

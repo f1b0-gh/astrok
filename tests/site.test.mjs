@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { mkdtemp, mkdir, writeFile, readFile, rm, access } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { generateSite } from '@astrokjs/okf/site';
+import { readBundle } from '@astrokjs/okf';
+import { generateSite, loadSite, compileKnowledge } from '@astrokjs/okf/site';
 
 async function fixture(t, files) {
   const temp = await mkdtemp(path.join(tmpdir(), 'okf-site-'));
@@ -55,7 +56,9 @@ test('generates clean pages, canonical links, raw sources and metadata manifest'
 
 test('rebuild is deterministic and removes deleted source pages and assets', async (t) => {
   const options = await fixture(t, { 'topic.md': source('Body'), 'old.txt': 'old asset' });
+  options.includeAsset = (file) => file.endsWith('.txt');
   await generateSite(options);
+  await access(path.join(options.publicDir, 'okf/old.txt'));
   const before = await readFile(path.join(options.publicDir, 'okf/manifest.json'), 'utf8');
   await generateSite(options);
   assert.equal(await readFile(path.join(options.publicDir, 'okf/manifest.json'), 'utf8'), before);
@@ -97,6 +100,7 @@ test('fails on route collisions and invalid input before replacing good output',
 
 test('regeneration supports replacing an asset directory with a file and back', async (t) => {
   const options = await fixture(t, { 'topic.md': source('Body'), 'assets/a.svg': '<svg/>' });
+  options.includeAsset = () => true;
   await generateSite(options);
   await rm(path.join(options.root, 'assets'), { recursive: true });
   await writeFile(path.join(options.root, 'assets'), 'replacement');
@@ -113,7 +117,6 @@ test('regeneration supports replacing an asset directory with a file and back', 
 });
 
 test('strict site publication rejects link diagnostics before changing outputs', async (t) => {
-  const { loadSite } = await import('@astrokjs/okf/site');
   for (const presentation of ['plain', 'starlight']) {
     const options = await fixture(t, { 'topic.md': source('# Topic\n[valid](#topic)\n') });
     options.presentation = presentation;
@@ -162,7 +165,6 @@ test('strict site publication rejects link diagnostics before changing outputs',
 });
 
 test('strict site publication preserves ordinary warnings and low-level warning-only mode', async (t) => {
-  const { loadSite } = await import('@astrokjs/okf/site');
   const options = await fixture(t, {
     'topic.md': source(
       '# Topic\n[valid](#topic)\n[external](https://unreachable.example.invalid/)\n',
@@ -180,4 +182,150 @@ test('strict site publication preserves ordinary warnings and low-level warning-
     assert.ok(bundle.warnings.some((warning) => warning.includes('missing target')));
   }
   await assert.rejects(loadSite({ ...options, strictLinks: 'false' }), /strictLinks/);
+});
+
+test('publication selects documents and assets before resolving links and pruning previous outputs', async (t) => {
+  const options = await fixture(t, {
+    'preview.md': source('Unpublished [broken](missing.md)', 'status: draft\n'),
+    'topic.md': source('Public', 'status: future\n'),
+    'assets/diagram.PNG': 'image',
+    'assets/secret.txt': 'private',
+    'download.pdf': 'pdf',
+  });
+  const all = await readBundle(options.root);
+  assert.equal(all.documents.length, 2);
+  assert.equal(all.assets.size, 3);
+  const optedIn = await generateSite({
+    ...options,
+    includeDrafts: true,
+    includeAsset: (file) => file === 'download.pdf',
+  });
+  assert.deepEqual([...optedIn.assets.keys()], ['download.pdf']);
+  await access(path.join(options.docsDir, 'preview.md'));
+  await access(path.join(options.publicDir, 'okf/download.pdf'));
+  const published = await generateSite({
+    ...options,
+    strictLinks: true,
+    search: true,
+    policy(bundle) {
+      assert.equal(bundle.documents.length, 2);
+      assert.ok(bundle.assets.has('assets/secret.txt'));
+      bundle.documents.splice(0);
+    },
+  });
+  assert.deepEqual(
+    published.documents.map((d) => d.id),
+    ['topic'],
+  );
+  assert.deepEqual([...published.assets.keys()], ['assets/diagram.PNG']);
+  for (const file of ['preview.md', 'download.pdf', 'assets/secret.txt'])
+    await assert.rejects(access(path.join(options.publicDir, 'okf', file)), /ENOENT/);
+  await assert.rejects(access(path.join(options.docsDir, 'preview.md')), /ENOENT/);
+  for (const file of ['manifest.json', 'search.json'])
+    assert.doesNotMatch(
+      await readFile(path.join(options.publicDir, 'okf', file), 'utf8'),
+      /preview|Unpublished/,
+    );
+  await writeFile(
+    path.join(options.root, 'topic.md'),
+    source('[Preview](preview.md) [Text](assets/secret.txt)'),
+  );
+  await assert.rejects(
+    generateSite({ ...options, strictLinks: true }),
+    /missing target preview\.md[\s\S]+missing target assets\/secret\.txt/,
+  );
+  await assert.rejects(loadSite({ ...options, includeDrafts: 'yes' }), /includeDrafts/);
+  await assert.rejects(loadSite({ ...options, includeAsset: async () => false }), /includeAsset/);
+});
+
+test('app routes allow exact pathnames and preserve query and fragment under the base', async (t) => {
+  const { root } = await fixture(t, { 'guide.md': source('[Editor](/editor/?a=1#title)') });
+  const options = { root, strictLinks: true, base: '/portal/', appRoutes: ['/editor/'] };
+  const site = await loadSite(options);
+  const link = site.manifest.documents[0].links[0];
+  assert.equal(link.url, '/portal/editor/?a=1#title');
+  assert.equal(link.appRoute, true);
+  assert.equal(link.targetPath, undefined);
+  assert.match(site.documents[0].body, /\/portal\/editor\/\?a=1#title/);
+  for (const route of [
+    'editor',
+    '//server/',
+    '/../',
+    '/%2e%2e/',
+    '/a?query',
+    '/a#title',
+    '/missing.md',
+  ])
+    await assert.rejects(loadSite({ ...options, appRoutes: [route] }), /appRoutes/);
+  for (const href of ['editor/', '/editor', '/editor/child/', '/typo/', '/missing.md']) {
+    await writeFile(path.join(root, 'guide.md'), source('[Link](' + href + ')'));
+    await assert.rejects(loadSite(options), /missing target/);
+  }
+});
+
+test('raw HTML anchors and images use strict validation, source locations and base URLs', async (t) => {
+  const { root } = await fixture(t, {
+    'topic.md': source(
+      'See <a data-x="yes" href="other.md#intro">here</a>.\n\n<div>\n  <IMG SRC=pic.svg alt="Pic">\n</div>\n\n`<img src=code.svg>`\n\n<!-- <a href="missing.md"> -->\n\n```html\n<img src=fence.svg>\n```',
+    ),
+    'other.md': source('# Intro'),
+    'pic.svg': 'image',
+  });
+  const options = { root, base: '/portal/', strictLinks: true };
+  const topic = (await loadSite(options)).documents.find((d) => d.id === 'topic');
+  assert.deepEqual(
+    topic.links.map((l) => [l.line, l.href]),
+    [
+      [4, 'other.md#intro'],
+      [7, 'pic.svg'],
+    ],
+  );
+  assert.match(topic.body, /data-x="yes" href="\/portal\/other\/#intro"/);
+  assert.match(topic.body, /SRC="?\/portal\/okf\/pic.svg"? alt="Pic"/);
+  await writeFile(
+    path.join(root, 'topic.md'),
+    source('<a href="other.md#missing">here</a>\n\n<div>\n<img src="lost.svg">\n</div>'),
+  );
+  await assert.rejects(
+    loadSite(options),
+    /topic.md:4: missing heading #missing[\s\S]+topic.md:7: missing target lost.svg/,
+  );
+});
+
+test('publishing edits only destinations in directives, math, references and rendered sections', async (t) => {
+  const body =
+    '## Demo\r\n\r\n:::note[Title]\r\n$a_b$ + $x_{i}$  \r\n[go](<other.md> "title") and [go][ref]\r\n:::\r\n\r\n## Next\r\n\r\n[ref]: other.md  "Title"\r\n';
+  const options = await fixture(t, { 'topic.md': source(body), 'other.md': source('Other') });
+  const expected = body.replaceAll('other.md', '/docs/other/');
+  const config = { ...options, base: '/docs/', strictLinks: true };
+  const site = await loadSite(config);
+  assert.ok(site.pages.get('topic.md').endsWith(expected));
+  const topic = (await compileKnowledge({ ...config, render: (md) => md })).get('topic');
+  assert.equal(await topic.render(), expected);
+  const section = await topic.render({ section: 'demo' });
+  assert.ok(section.includes(expected.split('\r\n\r\n## Next')[0]));
+  const excerpt = await topic.render({ excerpt: true });
+  assert.ok(
+    excerpt.startsWith(
+      expected.slice(expected.indexOf(':::note'), expected.indexOf('## Next')).trimEnd(),
+    ),
+  );
+  assert.match(excerpt, /^\[ref\]: \/docs\/other\/  "Title"/m);
+  assert.match(section, /^\[ref\]: \/docs\/other\/  "Title"/m);
+  assert.doesNotMatch(section, /## Next/);
+});
+
+test('linked images and HTML inside link labels keep both destinations in source order', async (t) => {
+  const { root } = await fixture(t, {
+    'topic.md': source(
+      '[![Alt](pic.svg "image")](<other.md> "article") [<img src="pic.svg">](other.md)',
+    ),
+    'other.md': source('Other'),
+    'pic.svg': 'image',
+  });
+  const site = await loadSite({ root, base: '/portal/', strictLinks: true });
+  assert.equal(
+    site.documents.find((document) => document.id === 'topic').body,
+    '[![Alt](/portal/okf/pic.svg "image")](</portal/other/> "article") [<img src="/portal/okf/pic.svg">](/portal/other/)',
+  );
 });

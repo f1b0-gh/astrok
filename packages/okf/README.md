@@ -21,10 +21,39 @@ those bodies using its Markdown renderer. `generateSite` also accepts `docsDir`,
 generated Starlight content. URL prefixes do not change disk paths: `/portal/okf/topic.md` is still
 published at `publicDir/okf/topic.md`.
 
-`strictLinks: true` makes `loadSite` and `generateSite` reject unresolved local links, missing
-headings, malformed URLs and paths that escape the bundle. Diagnostics include source paths and line
-numbers. Validation happens before claiming or changing generated output, so rejected edits preserve
-the last good publication. External URLs are not fetched or checked for availability.
+## Publication options
+
+These changes are unreleased. The published 0.2.0-beta.2 copies drafts and all non-hidden assets and
+checks Markdown links and images only. Keep private material out of the bundle in all versions.
+
+`readBundle(root)` still reads the complete bundle. The site helpers and Astro integration apply the
+following publication settings. Share them between the integration and any plain Astro route that
+calls `loadSite` or `compileKnowledge`.
+
+```js
+const publication = {
+  includeDrafts: false,
+  includeAsset: (path) => /\.(png|webp|pdf)$/i.test(path),
+  appRoutes: ['/editor/'],
+  strictLinks: true,
+};
+```
+
+- `includeDrafts: true` opts into publishing documents with `status: draft`. Other statuses and
+  unknown metadata are preserved. The optional `policy` callback still sees the full snapshot.
+- Without `includeAsset`, Astrok publishes AVIF, GIF, JPEG, JPG, PNG, SVG and WebP files by
+  extension, ignoring case. The synchronous predicate replaces that list and receives a
+  bundle-relative path. Review the files themselves, especially SVG. Images can be published even if
+  only drafts reference them.
+- `appRoutes` lists exact root-relative paths before adding the deployment base. A link to
+  `/editor/?mode=edit#title` matches `/editor/`. A link to `/editor/new/` needs its own entry.
+  Bundle targets take precedence. The host owns the route and its fragments.
+- `strictLinks: true` rejects missing published targets, missing Markdown headings, invalid URL
+  encoding and paths that escape the bundle before changing generated output. Diagnostics include
+  source paths and lines. Astrok checks Markdown links and images, including references, and raw
+  HTML `<a href>` and `<img src>`. It leaves other attributes, generated links and external URL
+  availability to the host. Markdown syntax outside changed destinations passes to the renderer
+  unchanged. Use trusted sources. Astrok does not sanitize HTML.
 
 The low-level helpers default to `strictLinks: false`, retaining link warnings in the returned
 bundle. Other warnings, such as skipped untyped Markdown, remain non-fatal in strict mode. Unknown
@@ -40,7 +69,9 @@ files to them.
 defaults to SQL-free JSON publication; opt in with `publishIndex({ sqlite: true })`. Install with
 `npm ci --omit=optional` to omit optional dependencies, including SQLite (and optional hypermedia
 dependencies). These are Node build/query entry points and must remain off browser import graphs.
-Low-level publication writes known filenames, so supply a dedicated generated public tree.
+When reading from disk, `publishIndex` uses the publication defaults. For custom selection, pass the
+bundle returned by `generateSite` or `readPublication`. An explicit `bundle` is published as
+supplied. Low-level publication writes known filenames, so supply a dedicated generated public tree.
 
 The graph includes concept references from OKF path fields, with the field name in each evidence
 record. Relative paths start at the containing file; unversioned and <=0.2 bundles may fall back to
@@ -74,6 +105,7 @@ const policy = ({ documents, assets }) => {
 };
 const guide = await compileKnowledge({
   policy,
+  appRoutes: ['/editor/'],
   base: '/portal/',
   strictLinks: true,
   render: async (source) => (await markdown.render(source)).code,

@@ -26,5 +26,8 @@ test('strict validation fails unresolved links and headings, preserving ordinary
   );
   await writeFile(path.join(root, 'untyped.md'), '# Skipped without type\n');
   assert.match((await run('--strict')).stdout, /0 errors/);
+  await writeFile(file, '---\ntype: Guide\n---\n[Editor](/editor/)\n');
+  await assert.rejects(run('--strict'), (error) => error.code === 1);
+  assert.match((await run('--strict', '--app-route', '/editor/')).stdout, /0 errors/);
   await assert.rejects(run('--strcit'), (error) => error.code !== 0);
 });

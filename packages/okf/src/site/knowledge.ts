@@ -1,7 +1,7 @@
 import { parseFragment, serialize, type DefaultTreeAdapterMap } from 'parse5';
 import type { Root } from 'mdast';
 import type { SiteDocument, SiteOptions } from '../types.js';
-import { markdown, textContent, walk } from '../okf/markdown.mjs';
+import { textContent, walk } from '../okf/markdown.mjs';
 import type { SearchEntry } from '../browser.js';
 
 export interface RenderOptions {
@@ -100,16 +100,22 @@ export function buildDocument(
         const paragraph = nodes.find((n) => n.type === 'paragraph');
         nodes = paragraph ? [paragraph] : [];
       }
-      if (section || options.excerpt) {
+      let source = doc.body;
+      if (section || options.excerpt || omit) {
+        const slice = (first: Root['children'][number], last = first) =>
+          doc.body.slice(first.position?.start.offset, last.position?.end.offset);
+        const firstNode = nodes[0];
+        source = firstNode ? slice(firstNode, nodes.at(-1)) : '';
         // Reference-style links may have their definitions outside the requested slice.
-        nodes = nodes.concat(
-          children.filter(
-            (n) =>
-              (n.type === 'definition' || n.type === 'footnoteDefinition') && !nodes.includes(n),
-          ),
-        );
+        for (const node of children) {
+          if (
+            (node.type === 'definition' || node.type === 'footnoteDefinition') &&
+            !nodes.includes(node)
+          )
+            source += '\n\n' + slice(node);
+        }
       }
-      const result = await render(markdown.stringify({ type: 'root', children: nodes }));
+      const result = await render(source);
       if (typeof result !== 'string') throw new TypeError(doc.path + ': renderer must return HTML');
       return options.separateLinks ? separateLinks(result) : result;
     },

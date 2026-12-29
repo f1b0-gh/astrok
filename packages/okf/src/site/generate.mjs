@@ -1,8 +1,9 @@
 import { mkdir, readFile, writeFile, readdir, rm } from 'node:fs/promises';
 import path from 'node:path';
 import { stringify } from 'yaml';
-import { readBundle } from '../okf/bundle.mjs';
-import { markdown, walk, textContent } from '../okf/markdown.mjs';
+import { readPublication } from './publication.mjs';
+export { readPublication, isAppRoute } from './publication.mjs';
+import { markdown, rewriteMarkdown, textContent } from '../okf/markdown.mjs';
 import { pageUrl, resolveLink } from '../okf/links.mjs';
 import { assertOwnedDirectory, assertDisjointDirectories } from './ownership.ts';
 
@@ -65,20 +66,16 @@ export async function loadSite({
   root = 'knowledge',
   base = '/',
   strictLinks = false,
-  policy,
+  appRoutes = [],
   search = false,
+  ...selection
 } = {}) {
   if (typeof strictLinks !== 'boolean') throw new Error('strictLinks must be a boolean');
   base = normalizeBase(base);
-  const bundle = await readBundle(root);
+  const bundle = await readPublication({ root, appRoutes, ...selection });
+  const routesForApp = new Set(appRoutes);
   if (bundle.errors.length) throw new Error(bundle.errors.join('\n'));
   if (typeof search !== 'boolean') throw new TypeError('search must be a boolean');
-  if (policy !== undefined) {
-    if (typeof policy !== 'function') throw new TypeError('policy must be a function');
-    // Callbacks validate a snapshot. Mutating it cannot rewrite the actual export.
-    const verdict = await policy(structuredClone(bundle));
-    if (verdict === false) throw new Error('Publication policy rejected the bundle');
-  }
   if (search && bundle.assets.has('search.json'))
     throw new Error('Export collision: knowledge/search.json');
   if (strictLinks) {
@@ -112,12 +109,10 @@ export async function loadSite({
   const documents = [];
   const raw = new Map(bundle.assets);
   for (const document of bundle.documents) {
-    const tree = markdown.parse(document.body);
-    walk(tree, (node) => {
-      if (node.type === 'link' || node.type === 'image' || node.type === 'definition') {
-        node.url = withBase(resolveLink(node.url, document.path, byPath, bundle.assets).url, base);
-      }
-    });
+    const body = rewriteMarkdown(document.body, (href) =>
+      withBase(resolveLink(href, document.path, byPath, bundle.assets, routesForApp).url, base),
+    );
+    const tree = markdown.parse(body);
     const first = tree.children[0];
     const hasBodyTitle =
       first?.type === 'heading' && first.depth === 1 && textContent(first) === document.title;
@@ -138,11 +133,11 @@ export async function loadSite({
       },
     };
     // Explicit slugs preserve source paths instead of lowercasing filenames.
-    pages.set(document.path, `---\n${stringify(frontmatter)}---\n\n${markdown.stringify(tree)}`);
+    pages.set(document.path, `---\n${stringify(frontmatter)}---\n\n${body}`);
     raw.set(document.path, document.source);
     const entry = {
       ...document,
-      body: markdown.stringify(tree),
+      body,
       url: withBase(pageUrl(document.path), base),
       sourceUrl: frontmatter.okf.sourceUrl,
       links: document.links.map((link) => ({ ...link, url: withBase(link.url, base) })),
@@ -214,15 +209,12 @@ export async function generateSite({
   root = 'knowledge',
   docsDir = 'src/content/docs',
   publicDir = '.generated/public',
-  base = '/',
   presentation = 'starlight',
-  strictLinks = false,
-  policy,
-  search,
+  ...options
 } = {}) {
   if (presentation !== 'plain' && presentation !== 'starlight')
     throw new Error('Unknown presentation');
-  const site = await loadSite({ root, base, strictLinks, policy, search });
+  const site = await loadSite({ root, ...options });
   // Check every output before claiming or replacing either directory.
   const outputs =
     presentation === 'plain'

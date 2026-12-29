@@ -1,36 +1,11 @@
 # Astrok
 
-**Build interactive Astro applications and documentation from the same Markdown.** Publish a guide,
-show a section next to a control and give readers the original source for each explanation.
-
-Built on [Astro](https://astro.build/), with optional [Solid 2](https://www.solidjs.com/)
-interactions. Packages use the `@astrokjs` scope.
-
-[**See the live demo →**](https://f1b0-gh.github.io/astrok/)
-
-**Astrok 0.2.0-beta.2.** Keep all eight packages on the same version. See the
-[tagged source](https://github.com/f1b0-gh/astrok/tree/v0.2.0-beta.2), [changes](CHANGELOG.md) and
-[package integrity records](RELEASES.md).
-
-## Build an application with a verifiable guide
-
-The [workspace editor](examples/workspace/knowledge/guide.md) shows how a draft, preview, outline
-and searchable help can share one screen. Try opening the outline, inserting a heading and using the
-updated outline to select it.
-
-- Use [`compileKnowledge`](packages/okf/README.md#reviewed-knowledge-in-applications) to render a
-  guide and contextual help from one article. Choose the article by version, locale and available
-  features.
-- Run replaceable reads in [workers](packages/worker/README.md), queue writes in the
-  [runtime](packages/runtime/README.md) and choose which public content can be
-  [saved offline](packages/pwa/README.md).
-- [Verify an example](packages/testing/README.md#executable-documentation) against a real
-  application with Atka. Astrok checks the report and returns a small receipt. A change to a
-  reviewed input invalidates the result. The application decides how to present the evidence.
+Write a guide once. Astrok publishes it as an [Astro](https://astro.build/) page, the original
+Markdown for readers to download, and a manifest entry that tells tools where to find both.
 
 ## What you get from one Markdown file
 
-Given `knowledge/first-page.md`:
+Save this as `knowledge/first-page.md` in a configured project.
 
 ```markdown
 ---
@@ -41,30 +16,37 @@ description: A short example of an Astrok document.
 
 # My first page
 
-This is the text visitors will read. [Back to the start](index.md)
+This is the text visitors will read.
 ```
 
-the build publishes:
+| Output            | URL                  | Contents                                    |
+| ----------------- | -------------------- | ------------------------------------------- |
+| Rendered page     | `/first-page/`       | The guide without YAML frontmatter          |
+| Original Markdown | `/okf/first-page.md` | The source file, including its metadata     |
+| Manifest entry    | `/okf/manifest.json` | The document ID, title, links and both URLs |
 
-| Output                          | URL                       | For                                        |
-| ------------------------------- | ------------------------- | ------------------------------------------ |
-| Rendered page¹                  | `/first-page/`            | People                                     |
-| Original Markdown               | `/okf/first-page.md`      | Agents, downloads, citations               |
-| Manifest entry                  | `/okf/manifest.json`      | Agents: IDs, titles, metadata, links, URLs |
-| Assistant guide (graph enabled) | `/llms.txt`               | Navigation and citation guidance           |
-| Graph (opt-in)                  | `/graph/graph.json`       | Page relationships                         |
-| SQLite index (opt-in)           | `/graph/knowledge.sqlite` | Relationship queries                       |
+Starlight generates the page. In plain Astro, add the
+[page route](knowledge/getting-started.md#use-it-in-your-astro-project). Both modes publish the
+source and manifest. Start with **`@astrokjs/okf` and `@astrokjs/astro`**. The
+[optional packages](#packages) add interactions, offline access and testing.
 
-¹ Rendered pages require Starlight or your own Astro route, such as the plain-mode route in the
-[installation guide](knowledge/getting-started.md). Sources and the manifest are published in both
-modes.
+[**See the live demo →**](https://f1b0-gh.github.io/astrok/)
 
-Broken internal links and missing headings **fail the build** by default. Set `strictLinks: false`
-to log warnings instead. External URLs are not fetched.
+**Astrok 0.2.0-beta.2.** Pin the packages you use to the same exact version. See the
+[tagged source](https://github.com/f1b0-gh/astrok/tree/v0.2.0-beta.2), [changes](CHANGELOG.md) and
+[package integrity records](RELEASES.md).
 
-Files follow the [Open Knowledge Format](https://okf.md/) (OKF). **A concept file needs a `type`
-field;** other files without one are skipped with a warning. Reserved `index.md` and `log.md` files
-have their own rules. Frontmatter stays in the source and is hidden on rendered pages.
+Files follow the [Open Knowledge Format](https://okf.md/) (OKF). A concept needs a `type` field.
+Astrok warns and skips untyped concepts. Reserved `index.md` and `log.md` files have their own
+rules. Keep private material outside the bundle. **The published beta copies drafts and non-hidden
+assets.**
+
+**In this checkout (unreleased)**, publication skips `status: draft` and copies common image formats
+by default. The integration checks Markdown links and images plus raw HTML `<a href>` and
+`<img src>` against the published bundle. Declare exact app paths such as `appRoutes: ['/editor/']`
+to keep strict checks on other links. Astrok trusts the declared routes and does not fetch external
+URLs. See [publication options](packages/okf/README.md#publication-options) for overrides and
+limits.
 
 ## Try it
 
@@ -79,11 +61,16 @@ npm run dev
 
 The workspace and CI use Node 26. The published packages also support Node 24.
 
-Open <http://127.0.0.1:4341/workspace/> for guides and interactive demos.
+Open <http://127.0.0.1:4341/guide/> and follow **Try editing a private copy**. Replace the summary
+with `# First` and open **Headings and code blocks**. Select **First** in the outline to highlight
+the heading in the draft. Reloading discards this practice copy. The
+[browser test](tests/astrok-browser.spec.mjs) also checks rapid edits and fenced code blocks.
+
+Open <http://127.0.0.1:4341/workspace/> for the other interactive demos.
 
 - `npm run dev:docs` opens the Starlight user guide.
-- `npm run build && npm run preview` includes the sample data and streaming service at
-  <http://127.0.0.1:4338/workspace/>.
+- The development server runs only the frontend. `npm run build && npm run preview` includes the
+  sample data and streaming service at <http://127.0.0.1:4338/workspace/>.
 
 ## Use it in your Astro project
 
@@ -98,13 +85,41 @@ npm install --save-exact @astrokjs/astro@0.2.0-beta.2 @astrokjs/okf@0.2.0-beta.2
 Follow the [installation guide](knowledge/getting-started.md#use-it-in-your-astro-project) for the
 Astro configuration and required plain-page route.
 
+## Reuse a guide inside an application
+
+When a guide and the help beside a button give different instructions, which should a reader follow?
+Astrok lets you write both in one Markdown file. Your [Astro](https://astro.build/) site can show
+the whole guide, put one section next to a control and link both to the original source.
+
+A page can stay static or use [Solid 2](https://www.solidjs.com/) for interaction. The
+[section renderer](tests/application.test.mjs) selects a section by heading, includes its
+subsections and resolves links from the source article. If a heading disappears, rendering that
+section fails so you can fix the help before publishing.
+
+Compare the [workspace guide](examples/workspace/knowledge/guide.md) with the
+[practice editor](examples/workspace/src/pages/editor.astro). The guide page renders the full
+article. The editor asks for the same article by its ID, `guide`, and calls
+`guide.render({ excerpt: true })` for the introduction. Its editable summary starts from the
+article’s description. Editing the practice copy leaves the published guide unchanged.
+
+- Use [`compileKnowledge`](packages/okf/README.md#reviewed-knowledge-in-applications) to render a
+  guide and contextual help from one article. Choose the article by version, locale and available
+  features.
+- Run replaceable reads in [workers](packages/worker/README.md), queue writes in the
+  [runtime](packages/runtime/README.md) and choose which public content can be
+  [saved offline](packages/pwa/README.md).
+- [Verify an example](packages/testing/README.md#executable-documentation) against a real
+  application with [Atka](https://github.com/f1b0-gh/atka). Astrok checks the report and returns a
+  small receipt. A change to a reviewed input invalidates the result. The application decides how to
+  present the evidence.
+
 To check browser examples at build time, install the optional testing package.
 
 ```sh
 npm install --save-dev --save-exact @astrokjs/testing@0.2.0-beta.2
 ```
 
-### Optional interactions
+## Optional interactions
 
 Add `solidIntegration()` from `@astrokjs/astro/solid` to use Solid 2 components. See the
 [Solid setup instructions](packages/astro/README.md#native-solid-2).

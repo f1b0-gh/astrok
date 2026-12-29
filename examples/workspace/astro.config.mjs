@@ -1,6 +1,7 @@
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'astro/config';
 import { solidIntegration } from '@astrokjs/astro/solid';
+import { appRoutes } from './src/publication.mjs';
 import { okfIntegration } from '@astrokjs/astro';
 
 export default defineConfig({
@@ -12,6 +13,7 @@ export default defineConfig({
   integrations: [
     solidIntegration(),
     okfIntegration({
+      appRoutes,
       presentation: 'plain',
       graph: true,
       sqlite: false,

@@ -14,10 +14,16 @@ export interface CommandOptions<S, I, T> {
 export interface CommandQueue<S, I, T> {
   submit(scope: S, input: I): Promise<CommandResult<T>>;
   retry(scope: S): Promise<CommandResult<T>>;
+  /** Confirm authoritative state for the uncertain request and discard dependent edits. */
+  reconcile(
+    scope: S,
+    confirm: (requestId: string, signal: AbortSignal) => boolean | Promise<boolean>,
+  ): Promise<boolean>;
   paused(scope: S): boolean;
   dispose(): void;
 }
 interface Entry<T> {
+  requestId: string;
   bytes: Uint8Array;
   resolve(result: CommandResult<T>): void;
 }
@@ -75,13 +81,14 @@ export function createCommandQueue<S, I, T>(
         controller: undefined,
         paused: false,
       };
-      if (lane.paused) throw new Error('Scope requires explicit retry');
+      if (lane.paused) throw new Error('Scope requires explicit retry or reconciliation');
       if (lane.entries.length >= capacity) throw new Error('Command queue is full');
-      const encoded = options.encode(input, options.makeRequestId());
+      const requestId = options.makeRequestId();
+      const encoded = options.encode(input, requestId);
       const bytes =
         typeof encoded === 'string' ? new TextEncoder().encode(encoded) : new Uint8Array(encoded);
       return new Promise<CommandResult<T>>((resolve) => {
-        lane.entries.push({ bytes, resolve });
+        lane.entries.push({ requestId, bytes, resolve });
         lanes.set(scope, lane);
         void run(scope, lane);
       });
@@ -91,11 +98,34 @@ export function createCommandQueue<S, I, T>(
       const lane = lanes.get(scope);
       const head = lane?.entries[0];
       if (!lane?.paused || !head) throw new Error('No uncertain command to retry');
+      if (lane.controller) throw new Error('Reconciliation in progress');
       return new Promise<CommandResult<T>>((resolve) => {
         lane.paused = false;
         head.resolve = resolve;
         void run(scope, lane);
       });
+    },
+    async reconcile(scope, confirm) {
+      if (disposed) return false;
+      const lane = lanes.get(scope);
+      const head = lane?.entries[0];
+      if (!lane?.paused || !head) throw new Error('No uncertain command to reconcile');
+      if (lane.controller) throw new Error('Reconciliation in progress');
+      const controller = new AbortController();
+      lane.controller = controller;
+      try {
+        const stopped = new Promise<false>((resolve) => {
+          controller.signal.addEventListener('abort', () => resolve(false), { once: true });
+        });
+        const confirmed = await Promise.race([confirm(head.requestId, controller.signal), stopped]);
+        if (disposed || confirmed !== true) return false;
+        // The head already resolved as uncertain. Its dependents used the old revision.
+        lanes.delete(scope);
+        for (const entry of lane.entries.slice(1)) entry.resolve({ status: 'cancelled' });
+        return true;
+      } finally {
+        lane.controller = undefined;
+      }
     },
     dispose() {
       disposed = true;

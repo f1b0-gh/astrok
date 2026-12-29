@@ -76,7 +76,7 @@ test('policy runs before all direct and Astro writes, including graph, raw and s
     if (path.startsWith('actions/')) await writeFile(join(root, path), close);
     else await rm(join(root, path));
   }
-  await rm(retired);
+  await writeFile(retired, '---\ntype: Gone\nstatus: draft\n---\n# Retired\n');
   await setup();
   for (const tree of [await snapshot(docsDir), await snapshot(publicDir)]) {
     for (const [path, bytes] of Object.entries(tree)) {

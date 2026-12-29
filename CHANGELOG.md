@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- Publication now excludes `status: draft` and allows common image extensions by default. Use
+  `includeDrafts` and `includeAsset` to customize these defaults. The source reader still returns
+  the entire bundle.
+- Declare exact application paths with `appRoutes`. Strict link checks now cover raw HTML anchors
+  and images. URL rewriting preserves surrounding Markdown, including Starlight directives.
+- Resolve an uncertain command with `queue.reconcile` after checking its outcome on the server.
+
 ## 0.2.0-beta.2
 
 - **Breaking change.** Mark executable tables with `atka-table`. The workspace editor ignores
