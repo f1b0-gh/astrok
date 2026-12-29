@@ -9,17 +9,17 @@ description: Run the examples or install Astrok in your own Astro project.
 Astrok combines static Astro pages, optional Solid interactions and Markdown sources that an agent
 can read directly. Try the included examples or install the npm beta in an existing Astro project.
 
-The [0.2.0-beta.2 source tag](https://github.com/f1b0-gh/astrok/tree/v0.2.0-beta.2) contains the
+The [0.2.0-beta.3 source tag](https://github.com/f1b0-gh/astrok/tree/v0.2.0-beta.3) contains the
 matching examples. The npm version record for each package includes its tarball URL and SHA-512
-integrity. [Astro integration](https://registry.npmjs.org/@astrokjs/astro/0.2.0-beta.2) ·
-[OKF compiler](https://registry.npmjs.org/@astrokjs/okf/0.2.0-beta.2)
+integrity. [Astro integration](https://registry.npmjs.org/@astrokjs/astro/0.2.0-beta.3) ·
+[OKF compiler](https://registry.npmjs.org/@astrokjs/okf/0.2.0-beta.3)
 
 ## Run the workspace
 
 Use Node 26 to run the example. The published packages also support Node 24.
 
 ```sh
-git clone --branch v0.2.0-beta.2 https://github.com/f1b0-gh/astrok.git
+git clone --branch v0.2.0-beta.3 https://github.com/f1b0-gh/astrok.git
 cd astrok
 npm ci
 npm run dev
@@ -55,14 +55,14 @@ Markdown dependencies. Run `npm ls css-what parse5` after installation to confir
 ```sh
 npm pkg set overrides.css-what=8.1.0 overrides.parse5=8.1.1
 npm install --save-exact astro@7.4.13 @astrojs/markdown-remark@7.4.0 \
-  @astrokjs/astro@0.2.0-beta.2 @astrokjs/okf@0.2.0-beta.2
+  @astrokjs/astro@0.2.0-beta.3 @astrokjs/okf@0.2.0-beta.3
 ```
 
 These exact versions reproduce the tested setup. The `next` tag tracks the current beta; Astrok
 accepts compatible Astro `^7.4.13` updates. The setup below uses plain Astro. For Starlight, install
 `@astrojs/starlight@0.43.3` and use the
-[Astro config](https://github.com/f1b0-gh/astrok/blob/v0.2.0-beta.2/astro.config.mjs) and
-[collection config](https://github.com/f1b0-gh/astrok/blob/v0.2.0-beta.2/src/content.config.ts) as
+[Astro config](https://github.com/f1b0-gh/astrok/blob/v0.2.0-beta.3/astro.config.mjs) and
+[collection config](https://github.com/f1b0-gh/astrok/blob/v0.2.0-beta.3/src/content.config.ts) as
 references.
 
 Create `knowledge/first-page.md`:
@@ -135,19 +135,20 @@ const { title, html } = Astro.props;
 ```
 
 This renders `knowledge/first-page.md` at `/first-page/`, with frontmatter removed and Markdown
-links resolved. Keep the route's `root` aligned with the integration. An existing
-`src/pages/index.astro` takes precedence over the bundle's home page; remove it if the bundle should
-supply `/`. The earlier example also links to `index.md`, so create `knowledge/index.md` with
-`# Home` and a list item `- [First page](first-page.md)` before building.
+links resolved. Use the same `root`, `includeDrafts`, `includeAsset` and `appRoutes` options in the
+integration and page route. See [Choose what to publish](writing-content.md#choose-what-to-publish)
+for the defaults. An existing `src/pages/index.astro` takes precedence over the bundle's home page;
+remove it if the bundle should supply `/`. The earlier example also links to `index.md`, so create
+`knowledge/index.md` with `# Home` and a list item `- [First page](first-page.md)` before building.
 
 Astrok writes only to generated folders it owns and refuses to overwrite anything else. The
-[workspace example](https://github.com/f1b0-gh/astrok/tree/v0.2.0-beta.2/examples/workspace) adds a
+[workspace example](https://github.com/f1b0-gh/astrok/tree/v0.2.0-beta.3/examples/workspace) adds a
 layout and links to the original Markdown.
 
 ## Add help to an interactive application
 
 You can use a single article for a guide and a help panel. The
-[knowledge compiler](https://github.com/f1b0-gh/astrok/tree/v0.2.0-beta.2/packages/okf) renders the
+[knowledge compiler](https://github.com/f1b0-gh/astrok/tree/v0.2.0-beta.3/packages/okf) renders the
 full article with `await article.render()`. Pass a section ID to reuse the explanation beside a
 control, for example `await article.render({ section: 'saving', heading: false })`. Publish only
 material that every visitor may read. The original source is downloadable.
@@ -166,10 +167,10 @@ private.
 Install the optional report checker alongside your build dependencies.
 
 ```sh
-npm install --save-dev --save-exact @astrokjs/testing@0.2.0-beta.2
+npm install --save-dev --save-exact @astrokjs/testing@0.2.0-beta.3
 ```
 
-Use the [Testing package](https://github.com/f1b0-gh/astrok/tree/v0.2.0-beta.2/packages/testing) on
+Use the [Testing package](https://github.com/f1b0-gh/astrok/tree/v0.2.0-beta.3/packages/testing) on
 the build machine. Its `@astrokjs/testing/examples` entry checks the native web report against the
 reviewed baseline, Markdown, binding and implementation inputs. Save the returned receipt and keep
 traces private. Recheck the receipt on every build. When a file changes or a case goes missing,

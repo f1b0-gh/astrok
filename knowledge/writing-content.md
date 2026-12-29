@@ -37,19 +37,20 @@ heading fragment when needed.
 
 ## Choose what to publish
 
-The published 0.2.0-beta.2 includes drafts and non-hidden assets in the raw export. Keep private
-files outside `knowledge/`. Review source metadata too, since every reader can download it.
+Keep private files outside `knowledge/`. Review source metadata too, since every reader can download
+it. If you are upgrading from 0.2.0-beta.2, check any downloads that your site relies on. That
+version copied all non-hidden assets and included drafts.
 
-In the development checkout (unreleased), Astrok excludes documents marked `status: draft` by
-default. This is an Astrok publishing choice. Use `includeDrafts: true` for a preview. The default
-asset list includes AVIF, GIF, JPEG, JPG, PNG, SVG and WebP, regardless of which pages use them. To
-replace the list, pass a function such as `includeAsset: (path) => path.endsWith('.png')`.
+In 0.2.0-beta.3, Astrok excludes documents marked `status: draft` by default. This is an Astrok
+publishing choice. Use `includeDrafts: true` for a preview. The default asset list includes AVIF,
+GIF, JPEG, JPG, PNG, SVG and WebP, regardless of which pages use them. To replace the list, pass a
+function such as `includeAsset: (path) => path.endsWith('.png')`.
 
 For a link like `[Editor](/editor/)`, set `appRoutes: ['/editor/']` on `okfIntegration` and on the
 site helper used by your page route. The path must match exactly before the deployment prefix. Your
 app is responsible for that route and its headings. Astro builds check other Markdown links and
-images against published files and headings by default. The development checkout also checks raw
-HTML `<a href>` and `<img src>`. It does not check other HTML attributes or sanitize HTML.
+images against published files and headings by default. Astrok also checks raw HTML `<a href>` and
+`<img src>`. It does not check other HTML attributes or sanitize HTML.
 
 ## Find the same content as an agent
 
@@ -60,8 +61,7 @@ below each documentation page.
 Both example bundles declare OKF 0.3 and preserve extra metadata. Both enable JSON graph exports and
 leave SQLite disabled by default.
 
-Run `npm run validate:okf` to check all maintained bundles with strict links. In the development
-checkout, run
+Run `npm run validate:okf` to check all maintained bundles with strict links. Run
 `node scripts/validate-okf.mjs examples/workspace/knowledge --strict --app-route /editor/` to check
 only the workspace.
 

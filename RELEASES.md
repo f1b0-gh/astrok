@@ -1,13 +1,34 @@
 # Published beta packages
 
+## 0.2.0-beta.3
+
+[Tagged source](https://github.com/f1b0-gh/astrok/tree/v0.2.0-beta.3) ·
+[Release notes](https://github.com/f1b0-gh/astrok/releases/tag/v0.2.0-beta.3)
+
+Astrok now skips drafts and publishes common image formats by default. Review the
+[publication options](packages/okf/README.md#publication-options) before upgrading. All eight
+packages support Node 24 and Node 26. The workspace uses Node 26. The `next` tag points to this
+beta. The `latest` tags are unchanged. Each checksum covers the compressed npm archive.
+
+| Package                                                                                          | Registry integrity (SHA-512, base64)                                                                                                                           |
+| ------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [@astrokjs/astro 0.2.0-beta.3](https://www.npmjs.com/package/@astrokjs/astro/v/0.2.0-beta.3)     | [`sha512-WEvnfs21v4TN9D+oi9HcLf8ii7rPv/u2jbyrkMVj7Uue5PVUoKIPcRAgW7cFs+jRKP8EstLTI3TsI2iBK2VlxQ==`](https://registry.npmjs.org/@astrokjs/astro/0.2.0-beta.3)   |
+| [@astrokjs/okf 0.2.0-beta.3](https://www.npmjs.com/package/@astrokjs/okf/v/0.2.0-beta.3)         | [`sha512-GV/kKXQsZ8tg/aaazX9RnJlHTKawo1smggS84PmDYTYYRbvCDDV+4swFgDfPdheSvf47lLLD4/h9+AkXcIOY6Q==`](https://registry.npmjs.org/@astrokjs/okf/0.2.0-beta.3)     |
+| [@astrokjs/runtime 0.2.0-beta.3](https://www.npmjs.com/package/@astrokjs/runtime/v/0.2.0-beta.3) | [`sha512-top+cxY9EkPD0QtbRCSLdIxkZsnW5fH3vSax/ogsph2lC+J6OwdKjFocKNuCmges2uM0sRqy6iYcthAQydriIg==`](https://registry.npmjs.org/@astrokjs/runtime/0.2.0-beta.3) |
+| [@astrokjs/theme 0.2.0-beta.3](https://www.npmjs.com/package/@astrokjs/theme/v/0.2.0-beta.3)     | [`sha512-wsrB3rYwogrPnw48ZeKFSUmUHlQaDM3M3ug/DhnEfrS9IKEAFsfm2t9AJ93e+sPrZfJhOqay9TjLaLLCrCQUeg==`](https://registry.npmjs.org/@astrokjs/theme/0.2.0-beta.3)   |
+| [@astrokjs/worker 0.2.0-beta.3](https://www.npmjs.com/package/@astrokjs/worker/v/0.2.0-beta.3)   | [`sha512-mwkGrAUff/2FNFrsA7yGw1J8hQMrmB5oHmA8qJ87vdkKePq0GMrG3x2jJA9z6Ch51pEq45FUGLgF/TU4VMYZzg==`](https://registry.npmjs.org/@astrokjs/worker/0.2.0-beta.3)  |
+| [@astrokjs/testing 0.2.0-beta.3](https://www.npmjs.com/package/@astrokjs/testing/v/0.2.0-beta.3) | [`sha512-uZOKfFb5urCSXkf8Ye69fpl5erLMPsmeDOo1OQ+pFog91lq/Na/co8KKaF0cuMHsV1h1dyTRtg0PNZc9AaAUlw==`](https://registry.npmjs.org/@astrokjs/testing/0.2.0-beta.3) |
+| [@astrokjs/pwa 0.2.0-beta.3](https://www.npmjs.com/package/@astrokjs/pwa/v/0.2.0-beta.3)         | [`sha512-SiktNJ9brQKvQamrrPVvsMRwecAJLYEfG+TUV2k3Cz7ffgOTI4C/gXXPk9+CUy1BdgKQ8Y/O+6Qu0WQxJhAWEA==`](https://registry.npmjs.org/@astrokjs/pwa/0.2.0-beta.3)     |
+| [@astrokjs/syntax 0.2.0-beta.3](https://www.npmjs.com/package/@astrokjs/syntax/v/0.2.0-beta.3)   | [`sha512-5qE+bYFf1WZaf1mz1iy904C0lNXGe6oQ7lxZE8YI+6kjqkpVBGZ3c5FWkQJ9T6ePayVuIHnsUQiyhrAY82J6IA==`](https://registry.npmjs.org/@astrokjs/syntax/0.2.0-beta.3)  |
+
 ## 0.2.0-beta.2
 
 [Tagged source](https://github.com/f1b0-gh/astrok/tree/v0.2.0-beta.2) ·
 [Release notes](https://github.com/f1b0-gh/astrok/releases/tag/v0.2.0-beta.2)
 
 All eight packages support Node 24 and Node 26. The workspace uses Node 26. This release adds Atka
-web receipts and editor support. Use the exact versions below or the `next` tag. The `latest` tags
-are unchanged. Each checksum covers the compressed npm archive.
+web receipts and editor support. Use the exact versions below to install this beta. Each checksum
+covers the compressed npm archive.
 
 | Package                                                                                          | Registry integrity (SHA-512, base64)                                                                                                                           |
 | ------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
