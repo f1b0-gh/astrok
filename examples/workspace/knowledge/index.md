@@ -31,11 +31,14 @@ explains how to reuse an article as in-app help and check an example before disp
 
 ## Try Astrok locally
 
-Use Node 26. The workspace lockfile includes the SVG selector and version parser fixes.
+Use Node 26. Update the tagged lockfile before installing to get the fixes for DOM traversal and CSS
+selector parsing.
 
 ```sh
 git clone --branch v0.2.0-beta.3 https://github.com/f1b0-gh/astrok.git
 cd astrok
+npm pkg set overrides.svgo.css-select=7.0.0
+npm update domutils postcss-selector-parser --package-lock-only --ignore-scripts
 npm ci
 npm run dev
 ```
