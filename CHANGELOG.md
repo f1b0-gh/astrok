@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.0-beta.4
+
+- The workspace uses `css-select` 7.0.0 under SVGO and locks `domutils` to 4.1.2 and
+  `postcss-selector-parser` to 7.2.1. Existing Astro projects need the root override in the
+  [Astro package instructions](packages/astro/README.md#install-in-an-astro-project).
+- The eight core packages share the same exact version. Their runtime APIs are unchanged.
+
 ## 0.2.0-beta.3
 
 - **Breaking change.** Publication now excludes `status: draft` and allows common image extensions
