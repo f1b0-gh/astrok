@@ -16,11 +16,15 @@ integrity. [Astro integration](https://registry.npmjs.org/@astrokjs/astro/0.2.0-
 
 ## Run the workspace
 
-Use Node 26 to run the example. The published packages also support Node 24.
+Use Node 26 to run the example. The published packages also support Node 24. The tag predates the
+fixes for DOM traversal and CSS selector parsing. The commands below update its lockfile before
+installing. On the main branch, start with `npm ci`.
 
 ```sh
 git clone --branch v0.2.0-beta.3 https://github.com/f1b0-gh/astrok.git
 cd astrok
+npm pkg set overrides.svgo.css-select=7.0.0
+npm update domutils postcss-selector-parser --package-lock-only --ignore-scripts
 npm ci
 npm run dev
 ```
@@ -48,19 +52,24 @@ those source files, not in the generated pages.
 
 ## Use it in your Astro project
 
-Use Node 26. Set both overrides at the root of your npm project so they cover the SVG optimizer and
-Markdown dependencies. Run `npm ls css-what parse5` after installation to confirm that every copy of
-`css-what` resolves to 8.1.0 and every copy of `parse5` resolves to 8.1.1.
+Use Node 26. Set the overrides at the root of your npm project. SVGO 4.1.0 requests `css-select` 6,
+which depends on `domutils` 3. The SVGO override selects `css-select` 7 so npm can install a
+[patched domutils](https://github.com/advisories/GHSA-42h4-gpjh-8xhf).
 
 ```sh
-npm pkg set overrides.css-what=8.1.0 overrides.parse5=8.1.1
+npm pkg set overrides.css-what=8.1.0 overrides.parse5=8.1.1 overrides.svgo.css-select=7.0.0
 npm install --save-exact astro@7.4.13 @astrojs/markdown-remark@7.4.0 \
   @astrokjs/astro@0.2.0-beta.3 @astrokjs/okf@0.2.0-beta.3
 ```
 
-These exact versions reproduce the tested setup. The `next` tag tracks the current beta; Astrok
-accepts compatible Astro `^7.4.13` updates. The setup below uses plain Astro. For Starlight, install
-`@astrojs/starlight@0.43.3` and use the
+If you already have a lockfile, run `npm update domutils postcss-selector-parser`. Check the result
+with `npm ls css-what parse5 css-select domutils postcss-selector-parser`. The example uses
+`css-what` 8.1.0 and `parse5` 8.1.1. SVGO uses `css-select` 7 with `domutils` 4.1.2. If your project
+includes `postcss-selector-parser` 7, use
+[7.1.8 or later](https://github.com/advisories/GHSA-67xj-gfww-g738).
+
+The `next` tag tracks the current beta. Astrok accepts compatible Astro `^7.4.13` updates. The setup
+below uses plain Astro. For Starlight, install `@astrojs/starlight@0.43.3` and use the
 [Astro config](https://github.com/f1b0-gh/astrok/blob/v0.2.0-beta.3/astro.config.mjs) and
 [collection config](https://github.com/f1b0-gh/astrok/blob/v0.2.0-beta.3/src/content.config.ts) as
 references.

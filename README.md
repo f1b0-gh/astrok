@@ -49,11 +49,16 @@ declared routes and does not fetch external URLs. See
 
 ## Try it
 
-You need Node 26.
+Use Node 26. The two commands before `npm ci` update the tagged lockfile for the
+[DOM](https://github.com/advisories/GHSA-42h4-gpjh-8xhf) and
+[CSS selector](https://github.com/advisories/GHSA-67xj-gfww-g738) fixes. The main branch already
+includes them.
 
 ```sh
 git clone --branch v0.2.0-beta.3 https://github.com/f1b0-gh/astrok.git
 cd astrok
+npm pkg set overrides.svgo.css-select=7.0.0
+npm update domutils postcss-selector-parser --package-lock-only --ignore-scripts
 npm ci
 npm run dev
 ```
@@ -73,16 +78,18 @@ Open <http://127.0.0.1:4341/workspace/> for the other interactive demos.
 
 ## Use it in your Astro project
 
-Use Node 26 and a compatible Astro 7 project. Set both overrides at the project root to cover the
-SVG optimizer and Markdown dependencies.
+Use Node 26 and a compatible Astro 7 project. Set the overrides at the project root so they apply to
+the SVG optimizer and Markdown dependencies.
 
 ```sh
-npm pkg set overrides.css-what=8.1.0 overrides.parse5=8.1.1
+npm pkg set overrides.css-what=8.1.0 overrides.parse5=8.1.1 overrides.svgo.css-select=7.0.0
 npm install --save-exact @astrokjs/astro@0.2.0-beta.3 @astrokjs/okf@0.2.0-beta.3 @astrojs/markdown-remark@7.4.0
 ```
 
-Follow the [installation guide](knowledge/getting-started.md#use-it-in-your-astro-project) for the
-Astro configuration and required plain-page route.
+For an existing lockfile, run `npm update domutils postcss-selector-parser` to refresh older
+resolutions. Follow the
+[installation guide](knowledge/getting-started.md#use-it-in-your-astro-project) for the Astro
+configuration and required plain-page route.
 
 ## Reuse a guide inside an application
 
