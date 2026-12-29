@@ -32,28 +32,27 @@ source and manifest. Start with **`@astrokjs/okf` and `@astrokjs/astro`**. The
 
 [**See the live demo →**](https://f1b0-gh.github.io/astrok/)
 
-**Astrok 0.2.0-beta.2.** Pin the packages you use to the same exact version. See the
-[tagged source](https://github.com/f1b0-gh/astrok/tree/v0.2.0-beta.2), [changes](CHANGELOG.md) and
+**Astrok 0.2.0-beta.3.** Pin the packages you use to the same exact version. See the
+[tagged source](https://github.com/f1b0-gh/astrok/tree/v0.2.0-beta.3), [changes](CHANGELOG.md) and
 [package integrity records](RELEASES.md).
 
 Files follow the [Open Knowledge Format](https://okf.md/) (OKF). A concept needs a `type` field.
 Astrok warns and skips untyped concepts. Reserved `index.md` and `log.md` files have their own
-rules. Keep private material outside the bundle. **The published beta copies drafts and non-hidden
-assets.**
+rules. Keep private material outside the bundle.
 
-**In this checkout (unreleased)**, publication skips `status: draft` and copies common image formats
-by default. The integration checks Markdown links and images plus raw HTML `<a href>` and
-`<img src>` against the published bundle. Declare exact app paths such as `appRoutes: ['/editor/']`
-to keep strict checks on other links. Astrok trusts the declared routes and does not fetch external
-URLs. See [publication options](packages/okf/README.md#publication-options) for overrides and
-limits.
+By default, Astrok skips documents marked `status: draft` and publishes common image formats. An
+image can be public even if only a draft links to it. The integration checks Markdown links and
+images plus raw HTML `<a href>` and `<img src>` against the published bundle. Declare exact app
+paths such as `appRoutes: ['/editor/']` to keep strict checks on other links. Astrok trusts the
+declared routes and does not fetch external URLs. See
+[publication options](packages/okf/README.md#publication-options) for overrides and limits.
 
 ## Try it
 
 You need Node 26.
 
 ```sh
-git clone --branch v0.2.0-beta.2 https://github.com/f1b0-gh/astrok.git
+git clone --branch v0.2.0-beta.3 https://github.com/f1b0-gh/astrok.git
 cd astrok
 npm ci
 npm run dev
@@ -79,7 +78,7 @@ SVG optimizer and Markdown dependencies.
 
 ```sh
 npm pkg set overrides.css-what=8.1.0 overrides.parse5=8.1.1
-npm install --save-exact @astrokjs/astro@0.2.0-beta.2 @astrokjs/okf@0.2.0-beta.2 @astrojs/markdown-remark@7.4.0
+npm install --save-exact @astrokjs/astro@0.2.0-beta.3 @astrokjs/okf@0.2.0-beta.3 @astrojs/markdown-remark@7.4.0
 ```
 
 Follow the [installation guide](knowledge/getting-started.md#use-it-in-your-astro-project) for the
@@ -116,7 +115,7 @@ article’s description. Editing the practice copy leaves the published guide un
 To check browser examples at build time, install the optional testing package.
 
 ```sh
-npm install --save-dev --save-exact @astrokjs/testing@0.2.0-beta.2
+npm install --save-dev --save-exact @astrokjs/testing@0.2.0-beta.3
 ```
 
 ## Optional interactions
