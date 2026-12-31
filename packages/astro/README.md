@@ -1,6 +1,7 @@
 # @astrokjs/astro
 
-Sites need a repeatable way to turn an OKF knowledge tree into Astro routes and add interactive Solid components. This integration configures those steps during the Astro build.
+Sites need a repeatable way to turn an OKF knowledge tree into Astro routes and add interactive
+Solid components. This integration configures those steps during the Astro build.
 
 [Architecture](ARCHITECTURE.md)
 

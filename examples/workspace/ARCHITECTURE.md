@@ -4,11 +4,13 @@ The workspace demonstrates how authors can maintain a knowledge tree and preview
 
 ## How it works
 
-The development entry point runs the example with the Astro configuration. Generation uses the documents in the knowledge directory. The components in the source tree render the result.
+The development entry point runs the example with the Astro configuration. Generation uses the
+documents in the knowledge directory. The components in the source tree render the result.
 
 ## State and failure handling
 
-Edit the Markdown source to correct an unresolved link or a missing page. Generated output can be replaced during the next build. Fixture state belongs to this example.
+Edit the Markdown source to correct an unresolved link or a missing page. Generated output can be
+replaced during the next build. Fixture state belongs to this example.
 
 ## Source
 

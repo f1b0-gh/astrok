@@ -1,6 +1,7 @@
 # @astrokjs/testing
 
-Applications need to demonstrate how actions affect durable state. These helpers compare observed effects with expected revisions and link checks to reviewed article properties.
+Applications need to demonstrate how actions affect durable state. These helpers compare observed
+effects with expected revisions and link checks to reviewed article properties.
 
 [Architecture](ARCHITECTURE.md)
 
