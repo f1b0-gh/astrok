@@ -24,8 +24,13 @@ test('packed_reader_has_no_workspace_dependency', async () => {
     );
     const tarball = await readFile(join(cwd, pack.filename));
     assert.equal(pack.integrity, 'sha512-' + createHash('sha512').update(tarball).digest('base64'));
+    for (const doc of ['README.md', 'ARCHITECTURE.md'])
+      assert.ok(
+        pack.files.some((entry) => entry.path === doc),
+        doc,
+      );
     for (const entry of pack.files)
-      assert.match(entry.path, /^(dist\/|package\.json$|README.md$|LICENSE)/);
+      assert.match(entry.path, /^(dist\/|package\.json$|(?:README|ARCHITECTURE)\.md$|LICENSE)/);
     dependencies[pack.name] = 'file:./' + pack.filename;
   }
   await writeFile(

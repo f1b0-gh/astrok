@@ -5,6 +5,7 @@
   "files": [
     "dist",
     "README.md",
+    "ARCHITECTURE.md",
     "LICENSE",
     "campaign.mjs",
     "campaign.d.mts",

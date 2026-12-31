@@ -4,6 +4,8 @@ Use the Node entry point to locate a reviewed Rust function for a source link. S
 of a trusted snapshot, a full commit ID and explicit file-to-module mappings. This package does no
 repository discovery. The application controls which files can be published.
 
+[Architecture](ARCHITECTURE.md)
+
 ```js
 import { locateRustFunction } from '@astrokjs/syntax';
 

@@ -4,6 +4,8 @@ Read and compare approved snapshots of a story. Each claim can reference a Markd
 supporting evidence and competing explanations. The host chooses which facts are visible and whether
 two snapshots may be compared.
 
+[Architecture](ARCHITECTURE.md)
+
 This experimental beta targets Node 26 and ES modules. The exchange is `astrok-story/1`. Independent
 production integrations are still being evaluated. Pin the version when exchanging editions between
 applications.

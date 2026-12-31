@@ -4,6 +4,8 @@ Read OKF 0.3 bundles, publish their Markdown sources and build an optional graph
 nested metadata are preserved. Markdown without a non-empty `type` is skipped with a warning; root
 indexes and logs remain separate document kinds. Malformed YAML is an error.
 
+[Architecture](ARCHITECTURE.md)
+
 The root exports `readBundle`, `parseSource` (`parseDocument` is an alias), `readMetadata`, URL
 helpers and Markdown inspection. `parseSource` returns `{ document, errors, warnings }`; `document`
 is null for skipped Markdown.

@@ -1,5 +1,10 @@
 # @astrokjs/astro
 
+Sites need a repeatable way to turn an OKF knowledge tree into Astro routes and add interactive
+Solid components. This integration configures those steps during the Astro build.
+
+[Architecture](ARCHITECTURE.md)
+
 Supports Astro `^7.4.13` and, when enabled, Starlight `^0.43.1`. The workspace pins exact versions
 for reproducible tests. Consumers can install compatible updates within these peer ranges.
 
