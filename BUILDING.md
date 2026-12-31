@@ -99,11 +99,11 @@ phone and tablet profiles exercise the same draft, preview, search, help and ret
 ## Semantic story reader
 
 Use Node 26 and `npm ci` at the repository root. Start with the ferry example. For local builds of
-the native reader, install Rust 1.99.1 and select it for the shell.
+the native reader, install Rust 1.101.0 and select it for the shell.
 
 ```sh
-rustup toolchain install 1.99.1 --profile minimal --component rustfmt,clippy
-export RUSTUP_TOOLCHAIN=1.99.1
+rustup toolchain install 1.101.0 --profile minimal --component rustfmt,clippy
+export RUSTUP_TOOLCHAIN=1.101.0
 npm run test:story -- scene native
 npm run build:story -- --case ferry --compare r1 r3
 ```
