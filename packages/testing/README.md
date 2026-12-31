@@ -1,5 +1,9 @@
 # @astrokjs/testing
 
+Applications need to demonstrate how actions affect durable state. These helpers compare observed effects with expected revisions and link checks to reviewed article properties.
+
+[Architecture](ARCHITECTURE.md)
+
 Install as a development dependency. Call the assertion functions from tests using application-owned
 observations. `preserved` compares the draft or selection, revision, optional preview and write
 count. `restored` checks dialog focus. `approvedHits` checks reviewed URLs against the deployment

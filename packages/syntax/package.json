@@ -6,6 +6,7 @@
   "files": [
     "dist",
     "README.md",
+    "ARCHITECTURE.md",
     "LICENSE*"
   ],
   "engines": {

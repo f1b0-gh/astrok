@@ -5,6 +5,8 @@ deployment. Install alongside matching `@astrokjs/astro` and Astro. Place this i
 integration that writes the deployment inventory. Build icons and any extra public assets before
 this step.
 
+[Architecture](ARCHITECTURE.md)
+
 ```js
 import { pwaIntegration } from '@astrokjs/pwa';
 

@@ -7,6 +7,8 @@ controls and a Solid component share native Solid state; a synthetic service sup
 SSE signal patches and trusted HTML fragments. The table reveals at most 100 more rows per click.
 This is not a virtualization or production authentication example.
 
+[Architecture](ARCHITECTURE.md)
+
 From the repository root, using Node 26:
 
 ```sh

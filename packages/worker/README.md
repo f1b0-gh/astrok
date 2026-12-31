@@ -3,6 +3,8 @@
 Use a dedicated worker for a replaceable read or computation. Keep writes, authorization, DOM
 updates and offline caching separate. Importing the package starts no threads.
 
+[Architecture](ARCHITECTURE.md)
+
 Define a shared task with a stable name and two JSON type guards. In a dedicated module worker
 install one handler.
 

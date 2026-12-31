@@ -5,6 +5,8 @@ Shared CSS and SVG assets for every astrok example. The design source remains in
 repository-relative input. Installed tarballs are self-contained: consumers need only the exported
 CSS, JSON and logos in `dist/`.
 
+[Architecture](ARCHITECTURE.md)
+
 ```css
 @import '@astrokjs/theme/fonts.css';
 @import '@astrokjs/theme/tokens.css';

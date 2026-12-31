@@ -4,6 +4,8 @@ This private example reads synthetic, independently selected views of two cases.
 with Node 26 and the Rust toolchain from the [build guide](../../BUILDING.md). Use the repository
 root for these commands.
 
+[Architecture](ARCHITECTURE.md)
+
 ```sh
 npm ci
 npm run build:packages
